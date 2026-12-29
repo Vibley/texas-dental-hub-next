@@ -41,7 +41,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div style={{ padding: '40px' }}>
+    <div style={{ padding: '0 16px' }}>
       <h1>Admin Login</h1>
 
       <input

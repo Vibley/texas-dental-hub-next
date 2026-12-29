@@ -40,11 +40,11 @@ export default function UpdatePassword() {
   }
 
   if (loading) {
-    return <div style={{ margin: '80px auto', maxWidth: '400px' }}>Loading...</div>
+    return <div style={{ margin: '0 auto', maxWidth: '400px' }}>Loading...</div>
   }
 
   return (
-    <div style={{ maxWidth: '400px', margin: '80px auto' }}>
+    <div style={{ maxWidth: '400px', margin: '0 auto' }}>
       <h2>Set New Password</h2>
 
       <form onSubmit={handleUpdate}>

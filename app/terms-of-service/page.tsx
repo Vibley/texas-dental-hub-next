@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export default function TermsOfService() {
   return (
-    <div className="legal-page">
+    <div className="legal-page legal-document">
 
       <h1>Terms of Service</h1>
       <p className="updated">Last updated: March 2026</p>

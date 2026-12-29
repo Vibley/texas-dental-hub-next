@@ -1,3 +1,11 @@
+import "./profile.css"
+import RatingStars from "@/app/components/RatingStars"
+import DirectoryBackLink from "@/app/components/DirectoryBackLink"
+import PhoneNumber from "@/app/components/PhoneNumber"
+import PracticeHours from "@/app/components/PracticeHours"
+import Icon from "@/app/components/Icon"
+import { requireCity } from "@/lib/city"
+import { insurancePlans, isCareCredit } from "@/lib/insurance"
 import { notFound } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import CardCTA from "@/app/components/CardCTA"
@@ -11,24 +19,6 @@ function slugify(text: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "")
-}
-
-function cleanCity(city: string) {
-  return city
-    .replace("-tx", "")
-    .replace(/-/g, " ")
-    .trim()
-}
-
-function formatCity(city: string) {
-  return cleanCity(city)
-    .split(" ")
-    .map(
-      (word) =>
-        word.charAt(0).toUpperCase() +
-        word.slice(1).toLowerCase()
-    )
-    .join(" ")
 }
 
 function cleanWebsiteUrl(website?: string | null) {
@@ -62,10 +52,11 @@ export async function generateMetadata({
 }) {
   const { city, slug } = await params
 
-  const cityName = cleanCity(city)
-  const formattedCity = formatCity(city)
+  const cityRecord = await requireCity(city)
+  const cityName = cityRecord.city_name
+  const formattedCity = cityName
 
-  const { data: clinics } = await supabase
+  const { data: clinics, error: clinicsError } = await supabase
     .from("clinics")
     .select(
       `
@@ -80,7 +71,9 @@ export async function generateMetadata({
         weekend_open
       `
     )
-    .ilike("city", cityName)
+    .eq("city", cityName)
+
+  if (clinicsError) throw new Error("Unable to load dental practices", { cause: clinicsError })
 
   const clinic = clinics?.find(
     (clinic) => slugify(clinic.name) === slug
@@ -171,13 +164,16 @@ export default async function ClinicDetail({
 }) {
   const { slug, city } = await params
 
-  const cityName = cleanCity(city)
-  const formattedCity = formatCity(city)
+  const cityRecord = await requireCity(city)
+  const cityName = cityRecord.city_name
+  const formattedCity = cityName
 
-  const { data: clinics } = await supabase
+  const { data: clinics, error: clinicsError } = await supabase
     .from("clinics")
-    .select("*")
-    .ilike("city", cityName)
+    .select("id, name, address, city, phone, zip, services, insurances, featured, weekend_open, accepts_new_patients, emergency_available, google_rating, google_review_count, google_place_id, google_photo_reference, google_maps_url, google_formatted_address, website, hours")
+    .eq("city", cityName)
+
+  if (clinicsError) throw new Error("Unable to load dental practices", { cause: clinicsError })
 
   if (!clinics) {
     notFound()
@@ -196,32 +192,9 @@ export default async function ClinicDetail({
       ? clinic.services
       : []
 
-  const insurances: string[] =
-    Array.isArray(clinic.insurances)
-      ? clinic.insurances
-      : []
-
-  const hours = (() => {
-    if (!clinic.hours) return ""
-
-    if (typeof clinic.hours === "string") {
-      return clinic.hours
-    }
-
-    if (clinic.hours.raw) {
-      try {
-        const parsed = JSON.parse(
-          clinic.hours.raw
-        )
-
-        return parsed.text || clinic.hours.raw
-      } catch {
-        return clinic.hours.raw
-      }
-    }
-
-    return ""
-  })()
+  const storedInsurance: string[] = Array.isArray(clinic.insurances) ? clinic.insurances : []
+  const insurances = insurancePlans(storedInsurance)
+  const hasCareCredit = storedInsurance.some(isCareCredit)
 
   const address =
     clinic.google_formatted_address
@@ -280,7 +253,7 @@ export default async function ClinicDetail({
     address: {
       "@type": "PostalAddress",
 
-      streetAddress: address,
+      streetAddress: clinic.address?.split(",")[0] || undefined,
 
       addressLocality:
         formattedCity,
@@ -292,21 +265,6 @@ export default async function ClinicDetail({
 
       addressCountry: "US",
     },
-
-    ...(clinic.google_rating &&
-    clinic.google_review_count
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-
-            ratingValue:
-              clinic.google_rating,
-
-            reviewCount:
-              clinic.google_review_count,
-          },
-        }
-      : {}),
   }
 
   return (
@@ -315,7 +273,7 @@ export default async function ClinicDetail({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html:
-            JSON.stringify(structuredData),
+            JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -326,10 +284,10 @@ export default async function ClinicDetail({
         {/* -------------------------------- */}
 
         <div className="tdh-clinic-back">
-          <a href={`/dentists/${city}`}>
-            ← Back to dentists in{" "}
+          <DirectoryBackLink city={city}>
+            ← All dentists in{" "}
             {formattedCity}
-          </a>
+          </DirectoryBackLink>
         </div>
 
         {/* -------------------------------- */}
@@ -339,94 +297,85 @@ export default async function ClinicDetail({
         <section className="tdh-clinic-hero">
 
           <div className="tdh-clinic-hero-main">
-
-            <div className="tdh-clinic-location-label">
-              Dental Practice in{" "}
-              {formattedCity}, TX
+            <div className="profile-initials" aria-hidden="true">
+              {String(clinic.name).trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
             </div>
-
-            <h1 className="tdh-clinic-title">
-              {clinic.name}
-            </h1>
-
-            {clinic.google_rating != null && (
-              <div className="tdh-clinic-rating">
-
-                <span
-                  className="tdh-clinic-star"
-                  aria-hidden="true"
-                >
-                  ★
-                </span>
-
-                <strong>
-                  {Number(
-                    clinic.google_rating
-                  ).toFixed(1)}
-                </strong>
-
-                {clinic.google_review_count != null && (
-                  <span className="tdh-clinic-review-count">
-                    {clinic.google_review_count.toLocaleString()}{" "}
-                    Google reviews
-                  </span>
-                )}
-
+            <div className="profile-identity">
+              <div className="tdh-clinic-location-label">
+                Dental Practice in{" "}
+                {formattedCity}, TX
               </div>
-            )}
 
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tdh-clinic-hero-address"
-            >
-              {address}
-            </a>
+              <h1 className="tdh-clinic-title">
+                {clinic.name}
+              </h1>
 
-            {hasAvailabilityBadges && (
-              <div className="tdh-clinic-badges">
+              {clinic.google_rating != null && (
+                <div className="tdh-clinic-rating">
 
-                {clinic.accepts_new_patients ===
-                  true && (
-                  <span className="tdh-clinic-badge">
-                    ✓ Accepting new patients
-                  </span>
-                )}
+                  <RatingStars rating={Number(clinic.google_rating)} />
 
-                {clinic.emergency_available ===
-                  true && (
-                  <span className="tdh-clinic-badge">
-                    ✓ Emergency appointments
-                  </span>
-                )}
+                  <strong>
+                    {Number(
+                      clinic.google_rating
+                    ).toFixed(1)}
+                  </strong>
 
-                {weekendOpen && (
-                  <span className="tdh-clinic-badge">
-                    ✓ Open weekends
-                  </span>
-                )}
+                  {clinic.google_review_count != null && (
+                    <span className="tdh-clinic-review-count">
+                      {clinic.google_review_count.toLocaleString()}{" "}
+                      Google reviews
+                    </span>
+                  )}
 
-              </div>
-            )}
+                </div>
+              )}
 
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tdh-clinic-hero-address"
+              >
+                <Icon name="pin" /> {address}
+              </a>
+
+              {hasAvailabilityBadges && (
+                <div className="tdh-clinic-badges">
+
+                  {clinic.accepts_new_patients ===
+                    true && (
+                    <span className="tdh-clinic-badge">
+                      <Icon name="check" /> Accepting new patients
+                    </span>
+                  )}
+
+                  {clinic.emergency_available ===
+                    true && (
+                    <span className="tdh-clinic-badge">
+                      <Icon name="check" /> Emergency appointments
+                    </span>
+                  )}
+
+                  {weekendOpen && (
+                    <span className="tdh-clinic-badge">
+                      <Icon name="check" /> Open weekends
+                    </span>
+                  )}
+
+                </div>
+              )}
+
+            </div>
           </div>
 
           {/* CTA panel */}
 
           <aside className="tdh-clinic-cta-panel">
 
-            <div className="tdh-clinic-cta-heading">
-              Contact this practice
-            </div>
-
-            <p className="tdh-clinic-cta-copy">
-              Call the dental office or send
-              an appointment request.
-            </p>
-
             <div className="tdh-clinic-card-cta">
               <CardCTA
+                clinicId={clinic.id}
                 phone={clinic.phone}
                 city={city}
                 clinicName={clinic.name}
@@ -434,10 +383,7 @@ export default async function ClinicDetail({
             </div>
 
             <p className="tdh-clinic-request-note">
-              Appointment requests are not
-              confirmed bookings. The dental
-              office will confirm availability
-              directly with you.
+              Your appointment is only booked once the office confirms it.
             </p>
 
           </aside>
@@ -457,13 +403,7 @@ export default async function ClinicDetail({
             <section className="tdh-clinic-section">
 
               <div className="tdh-clinic-section-header">
-                <h2>Practice Information</h2>
-
-                <p>
-                  Contact and location
-                  information for{" "}
-                  {clinic.name}.
-                </p>
+                <h2><Icon name="pin" /> Contact & location</h2>
               </div>
 
               <div className="tdh-clinic-info-list">
@@ -483,6 +423,7 @@ export default async function ClinicDetail({
                     >
                       {address}
                     </a>
+                    <div><a className="practice-directions" href={mapsUrl} target="_blank" rel="noopener noreferrer"><Icon name="pin" /> Get directions <Icon name="external" /></a></div>
 
                   </div>
 
@@ -496,11 +437,7 @@ export default async function ClinicDetail({
                     </div>
 
                     <div className="tdh-clinic-info-value">
-                      <a
-                        href={`tel:${clinic.phone}`}
-                      >
-                        {clinic.phone}
-                      </a>
+                      <PhoneNumber phone={clinic.phone} clinicName={clinic.name} />
                     </div>
 
                   </div>
@@ -520,7 +457,7 @@ export default async function ClinicDetail({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Visit practice website ↗
+                        Visit practice website <Icon name="external" />
                       </a>
 
                     </div>
@@ -528,19 +465,7 @@ export default async function ClinicDetail({
                   </div>
                 )}
 
-                {hours && (
-                  <div className="tdh-clinic-info-row">
 
-                    <div className="tdh-clinic-info-label">
-                      Hours
-                    </div>
-
-                    <div className="tdh-clinic-info-value tdh-clinic-hours">
-                      {hours}
-                    </div>
-
-                  </div>
-                )}
 
               </div>
 
@@ -553,12 +478,7 @@ export default async function ClinicDetail({
 
                 <div className="tdh-clinic-section-header">
 
-                  <h2>Dental Services</h2>
-
-                  <p>
-                    Services listed for this
-                    dental practice.
-                  </p>
+                  <h2><Icon name="tooth" /> Dental services</h2>
 
                 </div>
 
@@ -592,17 +512,19 @@ export default async function ClinicDetail({
 
             {/* INSURANCE */}
 
+            {hasCareCredit && (
+              <section className="tdh-clinic-section">
+                <h2>Financing</h2>
+                <p>CareCredit is listed as a financing option, not dental insurance. Confirm availability and terms with the practice.</p>
+              </section>
+            )}
+
             {insurances.length > 0 && (
               <section className="tdh-clinic-section">
 
                 <div className="tdh-clinic-section-header">
 
-                  <h2>Insurance Information</h2>
-
-                  <p>
-                    Insurance plans listed for{" "}
-                    {clinic.name}.
-                  </p>
+                  <h2><Icon name="shield" /> Insurance plans</h2>
 
                 </div>
 
@@ -636,41 +558,6 @@ export default async function ClinicDetail({
 
               </section>
             )}
-
-            {/* LOCATION */}
-
-            <section className="tdh-clinic-section">
-
-              <div className="tdh-clinic-section-header">
-                <h2>Location</h2>
-              </div>
-
-              <div className="tdh-clinic-location-card">
-
-                <div>
-
-                  <div className="tdh-clinic-location-name">
-                    {clinic.name}
-                  </div>
-
-                  <div className="tdh-clinic-location-address">
-                    {address}
-                  </div>
-
-                </div>
-
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tdh-clinic-map-button"
-                >
-                  Get Directions ↗
-                </a>
-
-              </div>
-
-            </section>
 
             {/* ABOUT */}
 
@@ -822,86 +709,12 @@ export default async function ClinicDetail({
           {/* -------------------------------- */}
 
           <aside className="tdh-clinic-sidebar">
-
-            <div className="tdh-clinic-sidebar-card">
-
-              <h2>
-                Practice at a glance
-              </h2>
-
-              <div className="tdh-clinic-glance-list">
-
-                {clinic.google_rating != null && (
-                  <div className="tdh-clinic-glance-row">
-
-                    <span>Google rating</span>
-
-                    <strong>
-                      ★{" "}
-                      {Number(
-                        clinic.google_rating
-                      ).toFixed(1)}
-                    </strong>
-
-                  </div>
-                )}
-
-                {clinic.google_review_count !=
-                  null && (
-                  <div className="tdh-clinic-glance-row">
-
-                    <span>Google reviews</span>
-
-                    <strong>
-                      {clinic.google_review_count.toLocaleString()}
-                    </strong>
-
-                  </div>
-                )}
-
-                {clinic.accepts_new_patients ===
-                  true && (
-                  <div className="tdh-clinic-glance-positive">
-                    ✓ Accepting new patients
-                  </div>
-                )}
-
-                {clinic.emergency_available ===
-                  true && (
-                  <div className="tdh-clinic-glance-positive">
-                    ✓ Emergency appointments
-                  </div>
-                )}
-
-                {weekendOpen && (
-                  <div className="tdh-clinic-glance-positive">
-                    ✓ Weekend hours
-                  </div>
-                )}
-
+            <section className="tdh-clinic-section profile-hours">
+              <div className="tdh-clinic-section-header">
+                <h2><Icon name="calendar" /> Office hours</h2>
               </div>
-
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tdh-clinic-sidebar-link"
-              >
-                View on Google Maps ↗
-              </a>
-
-              {websiteUrl && (
-                <a
-                  href={websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tdh-clinic-sidebar-link"
-                >
-                  Visit practice website ↗
-                </a>
-              )}
-
-            </div>
+              <PracticeHours value={clinic.hours} />
+            </section>
 
             {/* CLAIM LISTING */}
 
@@ -922,12 +735,10 @@ export default async function ClinicDetail({
               </p>
 
               <a
-                href={`/contact?type=Claim%20Listing&clinic=${encodeURIComponent(
-                  clinic.name
-                )}`}
+                href="/claim-listing"
                 className="tdh-clinic-claim-button"
               >
-                Claim This Listing
+                Claim this listing
               </a>
 
             </div>
@@ -942,10 +753,10 @@ export default async function ClinicDetail({
 
         <div className="tdh-clinic-bottom-nav">
 
-          <a href={`/dentists/${city}`}>
-            ← View all dentists in{" "}
+          <DirectoryBackLink city={city}>
+            ← All dentists in{" "}
             {formattedCity}
-          </a>
+          </DirectoryBackLink>
 
         </div>
 

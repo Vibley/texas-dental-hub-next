@@ -10,6 +10,7 @@
     "google:enrich": "tsx scripts/google-enrich.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.96.0",
     "axios": "^1.13.6",

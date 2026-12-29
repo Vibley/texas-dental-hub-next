@@ -1,143 +1,41 @@
 'use client'
 
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
-
+import { useMemo, useId, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { insurancePlans } from '@/lib/insurance'
+import { EMPTY_FILTERS, type DirectoryFilters } from '@/lib/directorySearch'
+import Icon from './Icon'
+import './practice-ui.css'
 import type { Clinic } from '@/app/types'
 
 type Props = {
+  cities?: { city_name: string; city_slug: string }[]
+  currentCity?: string
   clinics: Clinic[]
-  onFilter: (filtered: Clinic[]) => void
+  filters: DirectoryFilters
+  onChange: (filters: DirectoryFilters) => void
 }
 
-export default function FilterBar({
-  clinics,
-  onFilter,
-}: Props) {
-  const [serviceFilter, setServiceFilter] =
-    useState('')
-
-  const [insuranceFilter, setInsuranceFilter] =
-    useState('')
-
-  const [practiceFilter, setPracticeFilter] =
-    useState('')
-
-  const [zipFilter, setZipFilter] =
-    useState('')
-
-  /* =====================================================
-     DYNAMIC FILTER OPTIONS
-     ===================================================== */
-
-  const services = useMemo(() => {
-    return Array.from(
-      new Set(
-        (clinics ?? [])
-          .flatMap((clinic) => clinic.services || [])
-          .filter(Boolean)
-      )
-    ).sort()
-  }, [clinics])
-
-  const insurances = useMemo(() => {
-    return Array.from(
-      new Set(
-        (clinics ?? [])
-          .flatMap((clinic) => clinic.insurances || [])
-          .filter(Boolean)
-      )
-    ).sort()
-  }, [clinics])
-
-  /* =====================================================
-     FILTERING
-     ===================================================== */
-
-  useEffect(() => {
-    let results = clinics ?? []
-
-    /* SERVICE */
-
-    if (serviceFilter) {
-      results = results.filter((clinic) =>
-        clinic.services?.includes(serviceFilter)
-      )
-    }
-
-    /* INSURANCE */
-
-    if (insuranceFilter) {
-      results = results.filter((clinic) =>
-        clinic.insurances?.includes(insuranceFilter)
-      )
-    }
-
-    /* PRACTICE OPTIONS */
-
-    if (practiceFilter === 'new-patients') {
-      results = results.filter(
-        (clinic) =>
-          clinic.accepts_new_patients === true
-      )
-    }
-
-    if (practiceFilter === 'emergency') {
-      results = results.filter(
-        (clinic) =>
-          clinic.emergency_available === true
-      )
-    }
-
-    if (practiceFilter === 'weekend') {
-      results = results.filter(
-        (clinic) =>
-          clinic.weekend_open
-            ?.trim()
-            .toLowerCase() === 'yes'
-      )
-    }
-
-    /* ZIP CODE */
-
-    const normalizedZip = zipFilter.trim()
-
-    if (normalizedZip) {
-      results = results.filter((clinic) =>
-        clinic.zip?.includes(normalizedZip)
-      )
-    }
-
-    onFilter(results)
-  }, [
-    clinics,
-    serviceFilter,
-    insuranceFilter,
-    practiceFilter,
-    zipFilter,
-    onFilter,
-  ])
-
-  /* =====================================================
-     RESET
-     ===================================================== */
-
-  function clearFilters() {
-    setServiceFilter('')
-    setInsuranceFilter('')
-    setPracticeFilter('')
-    setZipFilter('')
-  }
-
-  const hasActiveFilters = Boolean(
-    serviceFilter ||
-      insuranceFilter ||
-      practiceFilter ||
-      zipFilter
-  )
+export default function FilterBar({ clinics, filters, onChange, cities = [], currentCity = 'houston' }: Props) {
+  const router = useRouter()
+  const filtersId = useId()
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const { service: serviceFilter, insurance: insuranceFilter, availability: practiceFilter, zip: zipFilter } = filters
+  const setServiceFilter = (service: string) => onChange({ ...filters, service })
+  const setInsuranceFilter = (insurance: string) => onChange({ ...filters, insurance })
+  const setPracticeFilter = (availability: string) => onChange({ ...filters, availability })
+  const setZipFilter = (zip: string) => onChange({ ...filters, zip })
+  const clearFilters = () => onChange(EMPTY_FILTERS)
+  const activeFilterCount = [serviceFilter, insuranceFilter, practiceFilter, zipFilter].filter(Boolean).length
+  const hasActiveFilters = activeFilterCount > 0
+  const services = useMemo(() => Array.from(new Set([
+    ...clinics.flatMap(clinic => clinic.services || []).filter(Boolean),
+    ...(serviceFilter ? [serviceFilter] : []),
+  ])).sort(), [clinics, serviceFilter])
+  const insurances = useMemo(() => Array.from(new Set([
+    ...clinics.flatMap(clinic => insurancePlans(clinic.insurances)),
+    ...(insuranceFilter ? [insuranceFilter] : []),
+  ])).sort(), [clinics, insuranceFilter])
 
   /* =====================================================
      DISPLAY LABEL FOR PRACTICE FILTER CHIP
@@ -166,10 +64,18 @@ export default function FilterBar({
   return (
     <div className="filter-wrapper">
 
-      <div className="filter-row">
+      <div id={filtersId} className={`filter-row ${filtersOpen ? "" : "mobile-filters-collapsed"}`}>
+        <label className="directory-field">
+          <span><Icon name="pin" /> City</span>
+          <select aria-label="City" value={currentCity} onChange={event => router.push(`/dentists/${event.target.value}`)}>
+            {cities.map(city => <option key={city.city_slug} value={city.city_slug}>{city.city_name}, TX</option>)}
+          </select>
+        </label>
 
         {/* SERVICE */}
 
+        <label className="directory-field">
+          <span><Icon name="tooth" /> Service</span>
         <select
           aria-label="Filter by dental service"
           value={serviceFilter}
@@ -190,10 +96,13 @@ export default function FilterBar({
             </option>
           ))}
         </select>
+        </label>
 
 
         {/* INSURANCE */}
 
+        <label className="directory-field">
+          <span><Icon name="shield" /> Insurance</span>
         <select
           aria-label="Filter by insurance"
           value={insuranceFilter}
@@ -214,10 +123,13 @@ export default function FilterBar({
             </option>
           ))}
         </select>
+        </label>
 
 
         {/* PRACTICE OPTIONS */}
 
+        <label className="directory-field">
+          <span><Icon name="calendar" /> Availability</span>
         <select
           aria-label="Filter by practice options"
           value={practiceFilter}
@@ -241,10 +153,13 @@ export default function FilterBar({
             Open Weekends
           </option>
         </select>
+        </label>
 
 
         {/* ZIP CODE */}
 
+        <label className="directory-field">
+          <span><Icon name="hash" /> ZIP code</span>
         <input
           type="text"
           inputMode="numeric"
@@ -259,9 +174,12 @@ export default function FilterBar({
             setZipFilter(value)
           }}
         />
+        </label>
 
       </div>
 
+
+      <button type="button" className="mobile-filter-toggle" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(current => !current)}><Icon name="filters" />{filtersOpen ? 'Hide filters' : 'Filters'}{activeFilterCount > 0 && ` (${activeFilterCount})`}</button>
 
       {/* =================================================
           ACTIVE FILTERS
@@ -282,7 +200,7 @@ export default function FilterBar({
                   setServiceFilter('')
                 }
               >
-                ×
+                <Icon name="close" />
               </button>
 
             </span>
@@ -301,7 +219,7 @@ export default function FilterBar({
                   setInsuranceFilter('')
                 }
               >
-                ×
+                <Icon name="close" />
               </button>
 
             </span>
@@ -320,7 +238,7 @@ export default function FilterBar({
                   setPracticeFilter('')
                 }
               >
-                ×
+                <Icon name="close" />
               </button>
 
             </span>
@@ -339,7 +257,7 @@ export default function FilterBar({
                   setZipFilter('')
                 }
               >
-                ×
+                <Icon name="close" />
               </button>
 
             </span>

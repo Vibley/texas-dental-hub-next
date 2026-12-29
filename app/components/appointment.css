@@ -1,0 +1,44 @@
+dialog.request-dialog {
+  width: min(540px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: #10203b;
+  background: white;
+  font: 15px/1.5 "Inter Variable",system-ui, sans-serif;
+  box-shadow: 0 24px 90px #08142a40;
+  overflow-wrap: anywhere;
+  --space: clamp(18px, 4vw, 28px);
+}
+dialog.request-dialog::backdrop { background: #091b39a6; backdrop-filter: blur(4px); }
+.request-dialog button { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border: none; font: inherit; }
+.request-dialog .request-close { position: absolute; right: 10px; top: 12px; background: transparent; color: #354c70; width: 40px; height: 40px; border-radius: 50%; }
+.request-close:hover { background: #dbeafe; }
+.request-heading { display: flex; gap: 14px; align-items: center; background: linear-gradient(115deg,#edf5ff,#e1efff); padding: 24px 52px 24px var(--space); }
+.request-heading > svg, .request-success > svg { padding: 12px; width: 23px; height: 23px; box-sizing: content-box; background: white; color: #205bce; border-radius: 14px; }
+.request-dialog h2 { margin: 0; font-size: clamp(20px,4vw,23px); line-height: 1.25; letter-spacing: -.03em; }
+.request-dialog p { margin: 0; font-size: 14px; color: #485c77; }
+.request-heading p { margin-top: 4px; color: #2155ae; font-weight: 600; }
+.request-fields { display: grid; gap: 16px; padding: 20px var(--space) var(--space); }
+.request-contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+.request-fields label { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 14px; }
+.request-fields :is(input,textarea) { width: 100%; min-width: 0; box-sizing: border-box; padding: 11px 12px; border: 1px solid #bbcbe0; border-radius: 9px; font: 400 16px/1.45 "Inter Variable",system-ui,sans-serif; color: #10203b; background: white; resize: vertical; }
+.request-fields :is(input,textarea)::placeholder { color: #66758b; }
+.request-dialog :focus-visible { outline: 3px solid #93baff; outline-offset: 2px; }
+.request-fields small { margin-top: -8px; font-size: 13px; color: #52637b; }
+.request-fields [role=alert] { padding: 12px; background: #fff1f2; color: #9f1239; border-radius: 8px; }
+.request-dialog .request-submit { width: 100%; min-height: 48px; background: #215ad8; border-radius: 10px; font-weight: 650; color: white; }
+.request-submit:hover { background: #1748b4; }
+.request-submit:disabled { opacity: .7; cursor: wait; }
+.request-success { padding: 40px var(--space) var(--space); text-align: center; display: grid; gap: 16px; }
+.request-success > svg { margin: auto; color: #047857; background: #dcfcef; border-radius: 50%; }
+@media (max-width: 510px) {
+  .request-contact { grid-template-columns: 1fr; }
+  .request-heading > svg { display: none !important; }
+  .request-fields { gap: 12px; }
+}

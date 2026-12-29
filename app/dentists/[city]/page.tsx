@@ -1,35 +1,20 @@
+import { getNearbyCities } from "@/lib/nearbyCities"
 export const revalidate = 86400
 
 import { supabase } from "@/lib/supabase"
+import { requireCity } from "@/lib/city"
 import CityClient from "./CityClient"
-import ScrollToTop from "@/app/components/ScrollToTop"
-
-function cleanCity(city: string) {
-  return city.replace("-tx", "").replace(/-/g, " ")
-}
-
-function formatCity(city: string) {
-  return cleanCity(city)
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ")
-}
-
-function normalizeSlug(city: string) {
-  return city
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-}
 
 /* -------------------------------- */
 /* Generate Static Routes */
 /* -------------------------------- */
 
 export async function generateStaticParams() {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("city_seo_content")
     .select("city_slug")
+
+  if (error) throw new Error("Unable to load directory cities", { cause: error })
 
   return (
     data?.map((row) => ({
@@ -49,14 +34,9 @@ export async function generateMetadata({
 }) {
   const { city } = await params
 
-  const citySlug = normalizeSlug(city)
-  const formattedCity = formatCity(citySlug)
-
-  const { data: citySeo } = await supabase
-    .from("city_seo_content")
-    .select("meta_title, meta_description")
-    .eq("city_slug", citySlug)
-    .maybeSingle()
+  const citySeo = await requireCity(city)
+  const citySlug = citySeo.city_slug
+  const formattedCity = citySeo.city_name
 
   const canonicalUrl =
     `https://texasdentalhub.com/dentists/${citySlug}`
@@ -87,14 +67,15 @@ export default async function CityPage({
 }) {
   const { city } = await params
 
-  const citySlug = normalizeSlug(city)
-  const formattedCity = formatCity(citySlug)
+  const citySeo = await requireCity(city)
+  const citySlug = citySeo.city_slug
+  const formattedCity = citySeo.city_name
 
   /* -------------------------------- */
   /* Clinics */
   /* -------------------------------- */
 
-  const { data: clinics } = await supabase
+  const { data: clinics, error: clinicsError } = await supabase
     .from("clinics")
     .select(
       `
@@ -117,9 +98,11 @@ export default async function CityPage({
         emergency_available
       `
     )
-    .ilike("city", formattedCity)
+    .eq("city", formattedCity)
     .order("featured", { ascending: false })
     .order("name", { ascending: true })
+
+  if (clinicsError) throw new Error("Unable to load dental practices", { cause: clinicsError })
 
   const clinicList = clinics || []
 
@@ -127,23 +110,14 @@ export default async function CityPage({
   /* Nearby Cities */
   /* -------------------------------- */
 
-  const { data: nearbyCities } = await supabase.rpc(
-    "get_nearby_cities",
-    {
-      current_slug: citySlug,
-      limit_count: 8,
-    }
-  )
 
-  /* -------------------------------- */
-  /* City SEO Content */
-  /* -------------------------------- */
-
-  const { data: citySeo } = await supabase
+  const { data: cities, error: citiesError } = await supabase
     .from("city_seo_content")
-    .select("*")
-    .eq("city_slug", citySlug)
-    .maybeSingle()
+    .select("city_name, city_slug, latitude, longitude")
+    .order("city_name", { ascending: true })
+
+  if (citiesError) throw new Error("Unable to load directory cities", { cause: citiesError })
+  const nearbyCities = getNearbyCities(cities || [], citySlug)
 
   /* -------------------------------- */
   /* Structured Data */
@@ -156,30 +130,31 @@ export default async function CityPage({
     name: `Dentists in ${formattedCity}, TX`,
 
     itemListElement: clinicList.map(
-      (clinic: any, index: number) => ({
-        "@type": "Dentist",
-
+      (clinic, index: number) => ({
+        "@type": "ListItem",
         position: index + 1,
+        item: {
+          "@type": "Dentist",
 
-        name: clinic.name,
+          name: clinic.name,
 
-        telephone: clinic.phone || undefined,
+          telephone: clinic.phone || undefined,
 
-        address: {
-          "@type": "PostalAddress",
+          address: {
+            "@type": "PostalAddress",
 
-          streetAddress:
-            clinic.google_formatted_address ||
-            clinic.address,
+            streetAddress:
+              clinic.address?.split(",")[0] || undefined,
 
-          addressLocality: formattedCity,
+            addressLocality: formattedCity,
 
-          addressRegion: "TX",
+            addressRegion: "TX",
 
-          postalCode:
-            clinic.zip || undefined,
+            postalCode:
+              clinic.zip || undefined,
 
-          addressCountry: "US",
+            addressCountry: "US",
+          },
         },
       })
     ),
@@ -191,16 +166,17 @@ export default async function CityPage({
 
   return (
     <>
-      <ScrollToTop />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData),
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
 
       <CityClient
+        key={citySlug}
+        cities={cities || []}
         city={citySlug}
         cityName={formattedCity}
         clinics={clinicList}

@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export default function Disclaimer() {
   return (
-    <div className="legal-page">
+    <div className="legal-page legal-document">
 
       <h1>Disclaimer</h1>
       <p className="updated">Last updated: February 2026</p>

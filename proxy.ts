@@ -1,8 +1,21 @@
+import { inquiries } from './lib/inquiries'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export function proxy(request: NextRequest) {
   const url = request.nextUrl
+
+  if (url.pathname === '/contact') {
+    const type = url.searchParams.get('type')
+    const path = type === 'Claim Listing' ? '/claim-listing' :
+      Object.entries(inquiries).find(([, inquiry]) => inquiry.type === type)?.[0]
+    if (path) {
+      const destination = url.clone()
+      destination.pathname = path
+      destination.searchParams.delete('type')
+      return NextResponse.redirect(destination, 308)
+    }
+  }
 
   if (url.pathname.includes('/clinic/')) {
     const newPath = url.pathname.replace('/clinic', '')
@@ -13,5 +26,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dentists/:path*'],
+  matcher: ['/contact', '/dentists/:path*'],
 }

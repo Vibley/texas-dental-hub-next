@@ -1,64 +1,60 @@
+import Link from "next/link"
+import Icon from "../components/Icon"
+import "./about.css"
+
 export const metadata = {
   title: "About TexasDentalHub",
   description:
-    "Learn about TexasDentalHub — a local dental directory helping patients find verified dentists across Texas and helping clinics connect with new patients.",
+    "Learn how TexasDentalHub helps Texans compare local dentists, contact practices and understand featured listings.",
 }
 
 export default function AboutPage() {
   return (
-    <div className="legal-page">
+    <main className="about-hub">
+      <header className="about-intro">
+        <div>
+          <h1>About TexasDental<span>Hub</span></h1>
+          <p>
+            We built TexasDentalHub to help Texans find a dentist close to home.
+            Our directory brings the details that shape your choice together in
+            one place, from weekend hours to insurance plans.
+          </p>
+        </div>
+      </header>
 
-      <h1>About TexasDentalHub</h1>
-
-      <p>
-        TexasDentalHub is a Texas-focused dental directory created to make it
-        easier for patients to find trusted, verified dentists in their local
-        communities — and for dental clinics to connect with new patients
-        without relying on national ad-driven platforms.
-      </p>
-
-      <p>
-        We focus on clarity, accuracy, and city-specific listings so patients
-        can quickly discover dental clinics that meet their needs, and clinics
-        can receive genuine appointment inquiries from local patients.
-      </p>
-
-      <h2>Our Mission</h2>
-
-      <p>
-        Our mission is simple: help patients make informed dental care decisions
-        and help clinics grow through transparent, location-based visibility —
-        not fake reviews, pay-to-win rankings, or misleading ads.
-      </p>
-
-      <h2>What Makes TexasDentalHub Different</h2>
-
-      <ul>
-        <li>Focused exclusively on Texas communities and cities</li>
-        <li>Verified clinic listings with accurate contact information</li>
-        <li>No fake reviews or inflated rankings</li>
-        <li>Direct patient-to-clinic connections</li>
-        <li>Built for both patients and dental professionals</li>
-      </ul>
-
-      <h2>For Dental Clinics</h2>
-
-      <p>
-        TexasDentalHub helps dental clinics increase their local visibility,
-        attract new patient inquiries, and showcase their services to people
-        actively searching for dental care in their area.
-      </p>
-
-    <div className="about-cta">
-  <a href="/contact" className="btn primary about-btn">
-    Contact TexasDentalHub
-  </a>
-</div>
-
-      <div className="back-link">
-        <a href="/">← Back to Home</a>
+      <div className="about-audiences">
+        <section>
+          <h2><Icon name="pin" /> For patients</h2>
+          <p>
+            Start with your city or ZIP code. Compare services, Google ratings
+            and office hours, then call the practice or request an appointment.
+            The office confirms your appointment and can check your coverage.
+          </p>
+          <Link href="/#find">Find a dentist <Icon name="arrow" /></Link>
+        </section>
+        <section>
+          <h2><Icon name="tooth" /> For dental practices</h2>
+          <p>
+            Help local patients decide whether your office fits their needs.
+            Add your practice or claim an existing listing to share your
+            services, contact details and availability.
+          </p>
+          <div>
+            <Link href="/list-your-practice">List your practice <Icon name="arrow" /></Link>
+            <Link href="/claim-listing">Claim a listing <Icon name="arrow" /></Link>
+          </div>
+        </section>
       </div>
 
-    </div>
+      <section className="about-listings">
+        <h2>How listings are ordered</h2>
+        <p>
+          Featured practices appear first by default. The Featured label
+          describes placement, not a clinical rating. You can also sort by
+          Google rating, review count or practice name.
+        </p>
+        <p>Spotted an outdated address or phone number? <Link href="/contact">Contact us</Link> with the practice name and city.</p>
+      </section>
+    </main>
   )
 }

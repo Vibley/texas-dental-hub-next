@@ -1,0 +1,62 @@
+body:has(.tdh-clinic-detail) { background: #f6f9fd; }
+.site-content .tdh-clinic-detail { width: 100%; overflow-wrap: anywhere; }
+.tdh-clinic-detail .tdh-clinic-hero {
+  background: linear-gradient(110deg,#eef6ff,#fff 70%);
+  border-color: #d6e5f9;
+  padding: 28px;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) 310px;
+  box-shadow: 0 6px 22px #14376308;
+}
+.tdh-clinic-hero-main { display: flex; gap: 20px; }
+.profile-initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid #d5e6fd;
+  color: #2057bd;
+  font-size: 26px;
+  font-weight: 700;
+}
+.profile-identity { min-width: 0; }
+.profile-identity .tdh-clinic-location-label { color: #305ea7; font-size: 11px; letter-spacing: .08em; margin-bottom: 5px; }
+.profile-identity h1 { font-size: clamp(23px,2.3vw,29px); letter-spacing: -.035em; }
+.profile-identity .tdh-clinic-rating { margin-top: 10px; gap: 8px; }
+.profile-identity .tdh-clinic-hero-address { margin-top: 12px; color: #405371; font-size: 15px; }
+.profile-identity .tdh-clinic-badges { margin-top: 14px; }
+.profile-identity .tdh-clinic-badge { background: #e1f7ef; color: #04694e; border: none; }
+.tdh-clinic-hero .tdh-clinic-cta-panel { background: none; padding: 0; border: none; }
+.tdh-clinic-cta-panel .tdh-clinic-request-note { text-align: center; margin: 10px 0 0; font-size: 13px; }
+.tdh-clinic-detail .tdh-clinic-layout { grid-template-columns: minmax(0,1fr) 34%; margin-top: 20px; gap: 20px; }
+.tdh-clinic-detail .tdh-clinic-section { padding: 22px 24px; border-color: #dfe7f2; }
+.tdh-clinic-section-header h2 { display: flex; align-items: center; gap: 10px; letter-spacing: -.025em; }
+.tdh-clinic-section-header svg { box-sizing: content-box; padding: 8px; color: #215bd8; background: #edf4ff; border-radius: 10px; }
+.tdh-clinic-section .tdh-clinic-info-row { grid-template-columns: 98px minmax(0,1fr); padding: 13px 0; }
+.tdh-clinic-section .tdh-clinic-info-row:last-child { padding-bottom: 0; }
+.tdh-clinic-info-row .tdh-clinic-info-label { color: #52637b; font-size: 14px; }
+.tdh-clinic-section .tdh-clinic-chip-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); gap: 8px; }
+.tdh-clinic-section .tdh-clinic-chip { border: none; background: #f4f7fc; color: #233d60; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.tdh-clinic-section .tdh-clinic-disclaimer { color: #52637b; font-size: 13px; margin-top: 14px; }
+.profile-hours .practice-hours { max-width: none; font-size: 15px; }
+.profile-hours .practice-hours > div { padding: 10px 0; }
+.profile-hours dd { text-align: right; }
+.tdh-clinic-sidebar .tdh-clinic-claim-button { background: white; color: #1e52bc; border: 1px solid #bcd2f8; }
+.tdh-clinic-sidebar .tdh-clinic-claim-button:hover { background: #edf4ff; }
+@media (max-width: 960px) {
+  .profile-initials { display: none; }
+  .tdh-clinic-detail .tdh-clinic-hero { grid-template-columns: minmax(0,1fr) 250px; gap: 16px; }
+  .tdh-clinic-detail .tdh-clinic-layout { grid-template-columns: minmax(0,1fr) 290px; }
+}
+@media (max-width: 800px) {
+  .tdh-clinic-detail .tdh-clinic-hero, .tdh-clinic-detail .tdh-clinic-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .tdh-clinic-detail .tdh-clinic-hero, .tdh-clinic-detail .tdh-clinic-section { padding: 18px; }
+  .tdh-clinic-detail .tdh-clinic-main-column, .tdh-clinic-detail .tdh-clinic-sidebar { display: contents; }
+  .profile-hours { grid-row: 2; }
+}
+@media (max-width: 540px) {
+  .tdh-clinic-section .tdh-clinic-info-row { grid-template-columns: minmax(0,1fr); gap: 5px; }
+}

@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export default function PrivacyPolicy() {
   return (
-    <div className="legal-page">
+    <div className="legal-page legal-document">
 
       <h1>Privacy Policy for TexasDentalHub</h1>
       <p className="updated">Last updated: March 2026</p>

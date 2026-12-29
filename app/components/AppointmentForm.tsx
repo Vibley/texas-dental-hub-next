@@ -1,20 +1,28 @@
 'use client'
 
 import { useState } from 'react'
+import Icon from './Icon'
+import './appointment.css'
 import { trackEvent } from '@/lib/analytics'
 import { getTrackingIdentity } from '@/lib/trackingIdentity'
 
 export default function AppointmentForm({
+  titleId,
+  clinicId,
   clinicName,
   city,
   onClose,
 }: {
+  titleId: string
+  clinicId: string | number
   clinicName: string
   city: string
   onClose: () => void
 }) {
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+
+  const [error, setError] = useState('')
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -26,6 +34,7 @@ export default function AppointmentForm({
      */
     if (loading) return
 
+    setError('')
     setLoading(true)
 
     /*
@@ -33,6 +42,7 @@ export default function AppointmentForm({
      */
     const form = e.currentTarget
     const formData = new FormData(form)
+    const sourcePage = window.location.pathname
 
     try {
       /*
@@ -46,12 +56,12 @@ export default function AppointmentForm({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          clinic_name: clinicName,
-          city,
-          patient_name: formData.get('name'),
-          email: formData.get('email'),
-          phone: formData.get('phone'),
-          message: formData.get('message'),
+          clinic_id: clinicId,
+          source_page: sourcePage,
+          patient_name: String(formData.get('name') ?? '').trim(),
+          email: String(formData.get('email') ?? '').trim(),
+          phone: String(formData.get('phone') ?? '').trim(),
+          message: String(formData.get('message') ?? '').trim(),
         }),
       })
 
@@ -61,46 +71,16 @@ export default function AppointmentForm({
        * ----------------------------------------
        */
       if (!response.ok) {
-        let result: unknown
-
-        try {
-          result = await response.json()
-        } catch {
-          result = {
-            error: 'Unable to read server response',
-          }
-        }
-
-        console.error(
-          'Appointment submission failed:',
-          result
-        )
-
-        alert(
-          'Something went wrong submitting your request.'
-        )
-
+        setError('We could not send your request. Please try again or call the office.')
         return
       }
 
-      /*
-       * ----------------------------------------
-       * 2. Lead succeeded.
-       * Get anonymous analytics identity.
-       * ----------------------------------------
-       */
-      const { visitorId, sessionId } =
-        getTrackingIdentity()
+      setSuccess(true)
+      form.reset()
 
-      /*
-       * ----------------------------------------
-       * 3. Record appointment_submit
-       *
-       * Analytics failure must NOT make the
-       * successful appointment look like it failed.
-       * ----------------------------------------
-       */
+      // Tracking failures must never prompt a second appointment request.
       try {
+        const { visitorId, sessionId } = getTrackingIdentity()
         const trackingResponse = await fetch(
           '/api/track-call',
           {
@@ -109,9 +89,8 @@ export default function AppointmentForm({
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              clinic_name: clinicName,
-              city,
-              source_page: window.location.pathname,
+              clinic_id: clinicId,
+              source_page: sourcePage,
               source_position: 'appointment_submit',
               visitor_id: visitorId,
               session_id: sessionId,
@@ -148,114 +127,70 @@ export default function AppointmentForm({
         )
       }
 
-      /*
-       * ----------------------------------------
-       * 5. Show success state
-       * ----------------------------------------
-       */
-      setSuccess(true)
-      form.reset()
+
     } catch (error) {
       console.error(
         'Appointment request error:',
         error
       )
 
-      alert(
-        'Something went wrong submitting your request.'
-      )
+      setError('We could not confirm delivery. Please check with the office before resending.')
     } finally {
       setLoading(false)
     }
   }
 
-  /*
-   * ----------------------------------------
-   * Success screen
-   * ----------------------------------------
-   */
   if (success) {
     return (
-      <div className="appointment-card success">
-        <h3>✅ Request Submitted</h3>
-
-        <p>
-          We&apos;ve sent your appointment request
-          successfully.
-        </p>
-
-        <button
-          type="button"
-          className="btn primary"
-          onClick={onClose}
-        >
-          Close
-        </button>
+      <div className="request-success" role="status">
+        <Icon name="check" />
+        <h2 id={titleId}>Request submitted</h2>
+        <p>Your request for <strong>{clinicName}</strong> has been received.
+          Your appointment is only booked once the office confirms it.</p>
+        <button className="request-submit" type="button" onClick={onClose} autoFocus>Done</button>
       </div>
     )
   }
 
-  /*
-   * ----------------------------------------
-   * Appointment form
-   * ----------------------------------------
-   */
   return (
-    <div
-      id="appointment-form"
-      className="appointment-card"
-    >
-      <h3>Request Appointment Online</h3>
-
-      <p className="clinic-label">
-        Clinic: {clinicName}
-      </p>
-
-      <form
-        onSubmit={handleSubmit}
-        className="appointment-form"
-      >
-        <input
-          name="name"
-          placeholder="Your Name"
-          autoComplete="name"
-          required
-        />
-
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-        />
-
-        <input
-          name="phone"
-          type="tel"
-          placeholder="Phone"
-          autoComplete="tel"
-          required
-        />
-
-        <textarea
-          name="message"
-          required
-          placeholder="Please include a brief message..."
-        />
-
-        <div className="appointment-actions">
-          <button
-            type="submit"
-            className="btn primary"
-            disabled={loading}
-          >
-            {loading
-              ? 'Submitting...'
-              : 'Submit Request'}
-          </button>
+    <>
+      <header className="request-heading">
+        <Icon name="calendar" />
+        <div>
+          <h2 id={titleId}>Request an appointment</h2>
+          <p>{clinicName}</p>
         </div>
+      </header>
+      <form className="request-fields" onSubmit={handleSubmit} aria-busy={loading}>
+        <p>All fields are required. The office will need to confirm your appointment.</p>
+        <label>
+          Full name
+          <input name="name" placeholder="First and last name" autoComplete="name" required pattern=".*\S.*" />
+        </label>
+        <div className="request-contact">
+          <label>
+            Email address
+            <input name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+          </label>
+          <label>
+            Phone number
+            <input name="phone" type="tel" placeholder="(713) 555-0123" autoComplete="tel" required
+              pattern="(?:[^0-9]*[0-9]){7,15}[^0-9]*" title="Enter a phone number with 7 to 15 digits." />
+          </label>
+        </div>
+        <label>
+          Message
+          <textarea name="message" required rows={3} aria-describedby={titleId + '-hint'}
+            onChange={event => event.target.setCustomValidity(event.target.value.trim() ? '' : 'Please enter a message.')}
+            placeholder="For example, I would like a cleaning on a weekday morning." />
+        </label>
+        <small id={titleId + '-hint'}>Include your preferred days or times. Leave out medical details and insurance ID numbers.</small>
+        {error && <div role="alert">{error}</div>}
+        <button type="submit" className="request-submit" disabled={loading}>
+          {loading ? 'Sending request...' : 'Send appointment request'}
+          {!loading && <Icon name="arrow" />}
+        </button>
       </form>
-    </div>
+    </>
   )
 }

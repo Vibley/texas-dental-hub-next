@@ -1,0 +1,39 @@
+.practice-contact-actions.card-actions { display: flex; flex-direction: column; gap: 9px; width: 100%; margin: 0; }
+.practice-contact-actions .contact-primary,
+.practice-contact-actions .contact-secondary { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; width: 100%; padding: 10px 12px; border-radius: 9px; text-align: center; text-decoration: none; font: inherit; font-size: 14px; line-height: 1.4; font-weight: 650; box-sizing: border-box; cursor: pointer; }
+.practice-contact-actions .contact-primary { background: #2563eb; border: 1px solid #2563eb; color: white; }
+.practice-contact-actions .contact-primary:hover { background: #1d4ed8; }
+.practice-contact-actions .contact-secondary { background: #fff; border: 1px solid #cbd5e1; color: #1e40af; }
+.practice-contact-actions .contact-secondary:hover { background: #eff6ff; }
+.practice-contact-actions :focus-visible,
+.mobile-filter-toggle:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+.practice-phone-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #475569; }
+.practice-phone-number { user-select: text; }
+.practice-phone-contact button { display: inline-flex; padding: 8px; background: transparent; color: #475569; border: 0; border-radius: 6px; cursor: pointer; }
+.practice-phone-contact [role="status"] { font-size: 12px; }
+.mobile-filter-toggle { display: none; }
+.practice-hours { margin: 0; width: 100%; max-width: 440px; }
+.practice-hours > div { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 1.3fr); gap: 16px; border-bottom: 1px solid #e2e8f0; padding: 9px 0; }
+.practice-hours > div:last-child { border-bottom: 0; }
+.practice-hours dt { font-weight: 600; color: #334155; }
+.practice-hours dd { margin: 0; overflow-wrap: anywhere; }
+.practice-directions { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; }
+.directory-badge, .tdh-clinic-badge { display: inline-flex; align-items: center; gap: 4px; }
+.city-search input[role="combobox"]:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.city-search [role="option"] { text-align: left; cursor: pointer; padding: 12px 14px; }
+.city-search [role="option"][aria-selected="true"] { background: #eff6ff; color: #1d4ed8; }
+.city-search .city-search-empty { padding: 12px 14px; font-size: 14px; color: #475569; }
+.city-search [role="listbox"][hidden] { display: none; }
+.directory-result .practice-contact-actions .contact-primary { font-size: 13px; gap: 5px; padding: 10px 8px; }
+/* Override the older global justified hero text. */
+.hero.directory-hero p { text-align: left !important; }
+@media (max-width: 600px) {
+  .mobile-filter-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: 100%; padding: 10px 14px; margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #1e40af; font: inherit; font-size: 14px; font-weight: 600; }
+  .directory-search .filter-row.mobile-filters-collapsed > .directory-field:not(:first-child) { display: none; }
+  .practice-hours > div { gap: 10px; }
+}
+@media (max-width: 420px) {
+  .topbar-inner:has(.city-search-wrapper) { height: auto; min-height: 56px; flex-wrap: wrap; padding: 12px 20px; gap: 10px; }
+  .topbar-inner .city-search-wrapper { flex: 1 0 100%; width: 100%; }
+  .topbar-inner .city-search { width: 100%; max-width: none; }
+}

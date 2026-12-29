@@ -1,29 +1,9 @@
-import ContactForm from "../components/ContactForm"
+import ContactForm from '../components/ContactForm'
+import { inquiries } from '@/lib/inquiries'
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ type?: string }>
-}) {
-  const params = await searchParams
-  const inquiryType = params?.type ?? "General Inquiry"
+const inquiry = inquiries['/contact']
+export const metadata = { title: inquiry.title + ' | TexasDentalHub', description: inquiry.description }
 
-  return (
-    <div style={{ padding: "15px 10px" }}>
-      
-      <div
-        style={{
-          maxWidth: "520px",
-          margin: "0 auto",
-        }}
-      >
-        <h1 style={{ textAlign: "center", marginBottom: "20px" }}>
-          {inquiryType}
-        </h1>
-
-        <ContactForm inquiryType={inquiryType} />
-      </div>
-
-    </div>
-  )
+export default function Page() {
+  return <ContactForm inquiry={inquiry} />
 }

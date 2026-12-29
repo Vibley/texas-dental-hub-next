@@ -32,15 +32,19 @@ export const revalidate = 86400
 
 export default async function Page() {
 
-  const { data: cities } = await supabase
+  const { data: cities, error: citiesError } = await supabase
     .from("city_seo_content")
     .select("city_name, city_slug, latitude, longitude")
     .order("city_name", { ascending: true })
 
-  const { data: clinics } = await supabase
+  if (citiesError) throw new Error("Unable to load directory cities", { cause: citiesError })
+
+  const { data: clinics, error: clinicsError } = await supabase
     .from("clinics")
-    .select("*")
+    .select("id, name, address, city, phone, zip, services, insurances, featured, weekend_open, accepts_new_patients, emergency_available, google_rating, google_review_count, google_place_id, google_photo_reference, google_maps_url, google_formatted_address, website, hours")
     .ilike("city", "%houston%")
+
+  if (clinicsError) throw new Error("Unable to load dental practices", { cause: clinicsError })
 
   return (
     <HomeClient

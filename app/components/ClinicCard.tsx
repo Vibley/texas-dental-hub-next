@@ -1,6 +1,10 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { clinicMatches, EMPTY_FILTERS, type DirectoryFilters } from '@/lib/directorySearch'
+import { insurancePlans } from '@/lib/insurance'
+import RatingStars from './RatingStars'
+import Icon from './Icon'
 import CardCTA from '@/app/components/CardCTA'
 
 type Clinic = {
@@ -52,8 +56,10 @@ function getClinicBadges(clinic: Clinic) {
 
 export default function ClinicCard({
   clinic,
+  filters = EMPTY_FILTERS,
 }: {
   clinic: Clinic
+  filters?: DirectoryFilters
 }) {
   const router = useRouter()
 
@@ -67,7 +73,11 @@ export default function ClinicCard({
   const detailUrl =
     `/dentists/${citySlug}/${clinicSlug}`
 
+  const matches = clinicMatches(clinic, filters)
+
   const badges = getClinicBadges(clinic)
+  const plans = insurancePlans(clinic.insurances)
+  const address = (clinic.google_formatted_address || clinic.address || '').replace(/,\s*USA\s*$/i, '')
 
   const visibleServices =
     clinic.services
@@ -99,6 +109,9 @@ export default function ClinicCard({
         goToDetail()
       }}
     >
+      <div className="practice-monogram" aria-hidden="true">
+        {clinic.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
+      </div>
       <div className="directory-result-main">
 
         {/* HEADER */}
@@ -109,14 +122,14 @@ export default function ClinicCard({
 
             {clinic.featured && (
               <span className="directory-featured-badge">
-                Featured
+                <Icon name="star" /> Featured
               </span>
             )}
 
             <h3 className="directory-result-name">
               <a
                 href={detailUrl}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => { e.stopPropagation() }}
               >
                 {clinic.name}
               </a>
@@ -132,12 +145,7 @@ export default function ClinicCard({
               'number' &&
             clinic.google_rating > 0 ? (
               <>
-                <span
-                  className="directory-rating-star"
-                  aria-hidden="true"
-                >
-                  ★
-                </span>
+                <RatingStars rating={clinic.google_rating} />
 
                 <strong>
                   {clinic.google_rating.toFixed(1)}
@@ -165,11 +173,10 @@ export default function ClinicCard({
         {/* ADDRESS */}
 
         <div className="directory-address">
-          <span aria-hidden="true">📍</span>
+          <Icon name="pin" />
 
           <span>
-            {clinic.google_formatted_address ||
-              clinic.address}
+            {address}
           </span>
         </div>
 
@@ -183,42 +190,31 @@ export default function ClinicCard({
                 key={badge}
                 className="directory-badge"
               >
-                ✓ {badge}
+                <Icon name="check" /> {badge}
               </span>
             ))}
 
           </div>
         )}
 
-        {/* SERVICES */}
+        {matches.length > 0 && <div className="directory-match-summary">
+          <span className="directory-match-label">Matches your search</span>
+          <ul>{matches.map(match => <li key={match}><Icon name="check" />{match}</li>)}</ul>
+        </div>}
 
         {visibleServices.length > 0 && (
-          <div className="directory-services">
-
-            {visibleServices.map((service) => (
-              <span
-                key={service}
-                className="directory-service"
-              >
-                {service}
-              </span>
-            ))}
-
+          <div className="practice-summary">
+            <Icon name="tooth" /> {visibleServices.join(' \u00b7 ')}
           </div>
         )}
-
-        {/* PROFILE LINK */}
-
-        <div className="directory-profile-row">
-          <a
-            href={detailUrl}
-            className="directory-profile-link"
-            onClick={(e) => e.stopPropagation()}
-          >
-            View practice details →
-          </a>
-        </div>
-
+        {plans.length > 0 && !filters.insurance && (
+          <div className="practice-summary">
+            <Icon name="shield" />
+            <span>Insurance: {plans.slice(0, 3).join(', ')}
+              {plans.length > 3 && ` +${plans.length - 3} more`}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ACTION AREA */}
@@ -228,10 +224,14 @@ export default function ClinicCard({
         onClick={(e) => e.stopPropagation()}
       >
         <CardCTA
+          clinicId={clinic.id}
           phone={clinic.phone}
           city={citySlug}
           clinicName={clinic.name}
         />
+        <a href={detailUrl} className="directory-profile-link">
+          View practice details <Icon name="arrow" />
+        </a>
       </div>
 
     </article>

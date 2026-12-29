@@ -1,21 +1,40 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
 import AppointmentForm from '@/app/components/AppointmentForm'
+import Icon from './Icon'
+import './practice-ui.css'
 import { getTrackingIdentity } from '@/lib/trackingIdentity'
 
 export default function CardCTA({
   phone,
   city,
+  clinicId,
   clinicName,
 }: {
   phone?: string
   city: string
+  clinicId: string | number
   clinicName: string
 }) {
   const [showModal, setShowModal] = useState(false)
-  const [showCallPopup, setShowCallPopup] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const titleId = useId()
+  useEffect(() => {
+    if (!showModal) return
+    const previousFocus = triggerRef.current || document.activeElement as HTMLElement | null
+    const dialog = dialogRef.current
+    const previousOverflow = document.body.style.overflow
+    dialog?.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      dialog?.close()
+      document.body.style.overflow = previousOverflow
+      previousFocus?.focus()
+    }
+  }, [showModal])
 
   /*
    * ----------------------------------------
@@ -31,8 +50,7 @@ export default function CardCTA({
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        clinic_name: clinicName,
-        city,
+        clinic_id: clinicId,
         source_page: window.location.pathname,
         source_position: 'card_call_button',
         visitor_id: visitorId,
@@ -41,28 +59,6 @@ export default function CardCTA({
     }).catch((error) => {
       console.error('Call tracking failed:', error)
     })
-  }
-
-  /*
-   * ----------------------------------------
-   * Handle Call Now
-   * ----------------------------------------
-   *
-   * Desktop:
-   * Prevent tel: navigation and show phone popup.
-   *
-   * Mobile:
-   * Allow tel: link to proceed normally.
-   */
-  const handleCallClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.stopPropagation()
-
-    trackCall()
-
-    if (typeof window !== 'undefined' && window.innerWidth > 768) {
-      e.preventDefault()
-      setShowCallPopup(true)
-    }
   }
 
   /*
@@ -83,8 +79,7 @@ export default function CardCTA({
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        clinic_name: clinicName,
-        city,
+        clinic_id: clinicId,
         source_page: window.location.pathname,
         source_position: 'appointment_modal_open',
         visitor_id: visitorId,
@@ -98,139 +93,22 @@ export default function CardCTA({
      * Do not wait for analytics.
      * Open the appointment form immediately.
      */
+    triggerRef.current = e.currentTarget
     setShowModal(true)
   }
 
-  /*
-   * ----------------------------------------
-   * Auto-close desktop phone popup
-   * ----------------------------------------
-   */
-  useEffect(() => {
-    if (!showCallPopup) return
-
-    const timer = setTimeout(() => {
-      setShowCallPopup(false)
-    }, 6000)
-
-    return () => clearTimeout(timer)
-  }, [showCallPopup])
-
   return (
     <>
-      <div
-        className="card-actions card-cta"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          marginTop: '10px',
-        }}
-      >
-        {/* --------------------------------
-            CALL NOW
-        --------------------------------- */}
-        {phone && (
-          <>
-            <a
-              href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
-              onClick={handleCallClick}
-              style={{
-                display: 'block',
-                textAlign: 'center',
-                background: '#2563eb',
-                color: '#fff',
-                padding: '12px',
-                borderRadius: '10px',
-                fontWeight: 600,
-                fontSize: '15px',
-                textDecoration: 'none',
-                boxShadow: '0 4px 10px rgba(37,99,235,0.25)',
-                WebkitTapHighlightColor: 'transparent',
-              }}
-            >
-              📞 Call Now
-            </a>
+      <div className="practice-contact">
+        <div className="card-actions card-cta practice-contact-actions">
+          <button type="button" className="contact-primary" onClick={handleAppointmentClick}>
+            <Icon name="calendar" /> Request appointment
+          </button>
+          {phone && <a className="contact-secondary" href={`tel:${phone.replace(/[^0-9+]/g, '')}`} onClick={event => { event.stopPropagation(); trackCall() }}>
+            <Icon name="phone" /> Call office
+          </a>}
 
-            {/* Desktop call popup */}
-            {showCallPopup && (
-              <div
-                style={{
-                  position: 'fixed',
-                  bottom: '20px',
-                  left: '20px',
-                  right: '20px',
-                  zIndex: 9999,
-                  background: '#fff',
-                  padding: '16px',
-                  borderRadius: '12px',
-                  boxShadow: '0 8px 20px rgba(0,0,0,0.15)',
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  aria-label="Close phone popup"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setShowCallPopup(false)
-                  }}
-                  style={{
-                    position: 'absolute',
-                    right: '10px',
-                    top: '8px',
-                    border: 'none',
-                    background: 'transparent',
-                    fontSize: '16px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  ✕
-                </button>
-
-                <div
-                  style={{
-                    fontWeight: 600,
-                    marginBottom: '6px',
-                  }}
-                >
-                  📞 {phone}
-                </div>
-
-                <div
-                  style={{
-                    fontSize: '13px',
-                    color: '#666',
-                  }}
-                >
-                  Calling works best on mobile devices.
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* --------------------------------
-            REQUEST APPOINTMENT
-        --------------------------------- */}
-        <button
-          type="button"
-          onClick={handleAppointmentClick}
-       style={{
-  width: '100%',
-  background: '#fbbf24',
-  color: '#172033',
-  padding: '10px',
-  borderRadius: '8px',
-  fontWeight: 700,
-  fontSize: '14px',
-  border: '1px solid #f59e0b',
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-}}
-        >
-          Request Appointment
-        </button>
+        </div>
       </div>
 
       {/* --------------------------------
@@ -239,28 +117,20 @@ export default function CardCTA({
       {showModal &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div
-            onClick={() => setShowModal(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 9999,
-              background: 'rgba(0,0,0,0.5)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                background: '#fff',
-                borderRadius: '12px',
-                padding: '20px',
-                width: '90%',
-                maxWidth: '400px',
-                position: 'relative',
+          <dialog
+              ref={dialogRef}
+              aria-labelledby={titleId}
+              onCancel={() => setShowModal(false)}
+              onClick={(e) => {
+                e.stopPropagation()
+                const bounds = e.currentTarget.getBoundingClientRect()
+                if (e.target === e.currentTarget &&
+                    (e.clientX < bounds.left || e.clientX > bounds.right ||
+                     e.clientY < bounds.top || e.clientY > bounds.bottom)) {
+                  setShowModal(false)
+                }
               }}
+              className="request-dialog"
             >
               <button
                 type="button"
@@ -269,26 +139,19 @@ export default function CardCTA({
                   e.stopPropagation()
                   setShowModal(false)
                 }}
-                style={{
-                  position: 'absolute',
-                  right: '10px',
-                  top: '10px',
-                  border: 'none',
-                  background: 'transparent',
-                  fontSize: '18px',
-                  cursor: 'pointer',
-                }}
+                className="request-close"
               >
-                ✕
+                <Icon name="close" />
               </button>
 
               <AppointmentForm
+                titleId={titleId}
+                clinicId={clinicId}
                 clinicName={clinicName}
                 city={city}
                 onClose={() => setShowModal(false)}
               />
-            </div>
-          </div>,
+          </dialog>,
           document.body
         )}
     </>

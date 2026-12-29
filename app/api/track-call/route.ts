@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { findRequestedClinic, isClinicId } from '@/lib/requestedClinic'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -8,18 +9,17 @@ const supabase = createClient(
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json()
+    const body = await req.json() ?? {}
 
     const {
-      clinic_name,
-      city,
+      clinic_id,
       source_page,
       source_position,
       visitor_id,
       session_id,
     } = body
 
-    if (!clinic_name || !city || !source_position) {
+    if (!isClinicId(clinic_id) || !source_position) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -56,6 +56,11 @@ export async function POST(req: Request) {
         )
     }
 
+    const clinic = await findRequestedClinic(supabase, clinic_id)
+    if (!clinic) {
+      return NextResponse.json({ error: 'Clinic not found' }, { status: 404 })
+    }
+
     /*
      * Keep the legacy call_clicks table for now.
      *
@@ -66,8 +71,8 @@ export async function POST(req: Request) {
         .from('call_clicks')
         .insert([
           {
-            clinic_name,
-            city,
+            clinic_name: clinic.clinic_name,
+            city: clinic.city,
             source_page,
             source_position,
           },
@@ -88,8 +93,7 @@ export async function POST(req: Request) {
       .from('clinic_events')
       .insert([
         {
-          clinic_name,
-          city,
+          ...clinic,
           event_type: eventType,
           source_page,
           visitor_id: visitor_id || null,

@@ -23,7 +23,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <div style={{ maxWidth: '400px', margin: '80px auto' }}>
+    <div style={{ maxWidth: '400px', margin: '0 auto' }}>
       <h2>Reset Password</h2>
 
       <form onSubmit={handleReset}>
