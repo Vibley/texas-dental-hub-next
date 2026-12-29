@@ -12,8 +12,24 @@ import './nearby-menu.css'
 
 function NearbyMenu({ cities, slug }: { cities: CityLocation[]; slug: string }) {
   const menu = useRef<HTMLDetailsElement>(null)
+  const [allCities, setAllCities] = useState(false)
+  const [query, setQuery] = useState('')
+  const search = useRef<HTMLInputElement>(null)
   const city = cities.find(item => item.city_slug === slug)
   const nearby = getNearbyCities(cities, slug, 6)
+
+  const matches = allCities
+    ? cities.filter(item => item.city_name.toLowerCase().includes(query.trim().toLowerCase()))
+    : []
+
+  useEffect(() => {
+    if (allCities) search.current?.focus()
+  }, [allCities])
+
+  function resetMenu() {
+    setAllCities(false)
+    setQuery('')
+  }
 
   useEffect(() => {
     function dismiss(event: Event) {
@@ -28,23 +44,62 @@ function NearbyMenu({ cities, slug }: { cities: CityLocation[]; slug: string }) 
   }, [])
 
   return (
-    <details ref={menu} className="nearby-menu" onKeyDown={event => {
+    <details ref={menu} className="nearby-menu" onToggle={event => {
+      if (!event.currentTarget.open) resetMenu()
+    }} onKeyDown={event => {
       if (event.key === 'Escape' && event.currentTarget.open) {
         event.stopPropagation()
         event.currentTarget.open = false
         event.currentTarget.querySelector('summary')?.focus()
       }
     }}>
-      <summary>Browse cities</summary>
-      <div>
-        <strong>{city ? 'Cities near ' + city.city_name : 'Nearby cities'}</strong>
-        {nearby.map(item => (
-          <Link key={item.city_slug} href={'/dentists/' + item.city_slug}
-            onClick={() => { if (menu.current) menu.current.open = false }}>
-            {item.city_name}
-          </Link>
-        ))}
-        {!nearby.length && <p>No nearby cities are listed for this area.</p>}
+      <summary>Nearby cities</summary>
+      <div onClick={event => {
+        if ((event.target as Element).closest('a') && menu.current) menu.current.open = false
+      }}>
+        {allCities ? (
+          <>
+            <button type="button" className="cities-switch cities-back" onClick={() => {
+              resetMenu()
+              menu.current?.querySelector('summary')?.focus()
+            }}><Icon name="arrow" /> Nearby cities</button>
+            <input ref={search} type="search" aria-label="Search Texas cities" placeholder="Search Texas cities"
+              value={query} onChange={event => setQuery(event.target.value)} />
+            <div className="cities-list">
+              {matches.map(item => (
+                <Link prefetch={false} key={item.city_slug} href={'/dentists/' + item.city_slug}>
+                  {item.city_name}
+                </Link>
+              ))}
+              {!matches.length && <p role="status">No matching cities. Try another name.</p>}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="nearby-heading">
+              <Icon name="pin" />
+              <div>
+                <strong>{city ? 'Near ' + city.city_name + ', TX' : 'Nearby cities'}</strong>
+                {nearby.length > 0 && <small>Approx. straight-line distances</small>}
+              </div>
+            </div>
+            <div className="cities-list">
+              {nearby.map(item => {
+                const miles = item.distance / 1.609344
+                return (
+                  <Link key={item.city_slug} href={'/dentists/' + item.city_slug}>
+                    {item.city_name}
+                    <span>{miles < 1 ? '<1' : Math.round(miles)} mi</span>
+                  </Link>
+                )
+              })}
+              {!nearby.length && <p>No nearby cities are listed for this area.</p>}
+            </div>
+            <button type="button" className="cities-switch" onClick={() => setAllCities(true)}>
+              Explore all Texas cities <Icon name="arrow" />
+            </button>
+          </>
+        )}
       </div>
     </details>
   )
