@@ -19,23 +19,22 @@ export default function DirectorySupportingContent({ cityName, nearbyCities }: {
   return (
     <div className={`section directory-support ${nearby.length ? '' : 'directory-support-faq-only'}`}>
       <section className="directory-faq" aria-label={`Frequently asked questions about dentists in ${cityName}`}>
-        <h2>Dentist FAQs in {cityName}</h2>
+        <h2><Icon name="question" /> Dentist FAQs in {cityName}</h2>
         <div className="directory-faq-list">
           {questions.map(item => <details key={item.question}>
-            <summary>{item.question}<span className="directory-faq-toggle" aria-hidden="true">+</span></summary>
+            <summary>{item.question}<Icon name="down" /></summary>
             <p>{item.answer}</p>
           </details>)}
         </div>
       </section>
       {nearby.length > 0 && <section className="directory-nearby" aria-label={`Dentists near ${cityName}`}>
-        <h2>Dentists near {cityName}</h2>
+        <h2><Icon name="pin" /> Dentists near {cityName}</h2>
         <p className="directory-distance-note">Approximate distances between city centers, measured in a straight line. Driving distances vary.</p>
         <ul>{nearby.map(city => {
           const miles = city.distance / 1.609344
-          const rounded = Math.round(miles)
-          const distance = miles < 1 ? 'Less than 1 mile' : `About ${rounded} ${rounded === 1 ? 'mile' : 'miles'}`
+          const distance = miles < 1 ? '<1 mi' : Math.round(miles) + ' mi'
           return <li key={city.city_slug}><Link href={`/dentists/${city.city_slug}`}>
-            <span><strong>Dentists in {city.city_name}</strong><small>{distance}</small></span><Icon name="arrow" />
+            <strong>Dentists in {city.city_name}</strong><small>{distance}</small><Icon name="down" />
           </Link></li>
         })}</ul>
       </section>}

@@ -1,20 +1,119 @@
-.directory-support { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 36px; }
-.directory-support.directory-support-faq-only { grid-template-columns: minmax(0, 1fr); }
-.directory-support h2 { margin: 0 0 16px; font-size: 22px; line-height: 1.35; color: #172033; }
-.directory-faq-list { background: #fff; border: 1px solid #dce5ef; border-radius: 12px; }
-.directory-faq-list details + details { border-top: 1px solid #e2e8f0; }
-.directory-faq-list summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; font-size: 15px; line-height: 1.5; font-weight: 600; color: #334155; cursor: pointer; list-style: none; }
+.directory-progress {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 26px auto 32px;
+  font-size: 14px;
+  color: #40516d;
+}
+.directory-progress progress {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #dce7f7;
+  color: #2563eb;
+  width: min(220px, 100%);
+  height: 5px;
+}
+.directory-progress progress::-webkit-progress-bar { background: #dce7f7; }
+.directory-progress progress::-webkit-progress-value { background: #2563eb; border-radius: 6px; }
+.directory-progress progress::-moz-progress-bar { background: #2563eb; }
+.directory-progress button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  min-height: 46px;
+  min-width: min(240px, 100%);
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid #94b7fa;
+  color: #194fc1;
+  background: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.directory-progress button:hover { background: #edf5ff; border-color: #2563eb; }
+.directory-progress button:disabled { cursor: progress; }
+.directory-support {
+  display: grid;
+  grid-template-columns: minmax(0,3fr) minmax(0,2fr);
+  align-items: start;
+  gap: 22px;
+  margin-block: 22px 12px;
+}
+.directory-support.directory-support-faq-only { grid-template-columns: minmax(0,1fr); }
+.directory-support > section, .directory-city-context {
+  border: 1px solid #dce6f3;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 3px 14px #203e6706;
+  overflow: hidden;
+}
+.section.directory-city-context { margin: 28px 0 0; padding: 24px 28px; }
+.directory-support h2, .directory-city-context h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  color: #10203b;
+  font-size: 20px;
+  letter-spacing: -.025em;
+  line-height: 1.35;
+}
+.directory-support h2 { padding: 20px 22px; }
+.directory-support h2 svg, .directory-city-context h2 svg {
+  color: #215bd8;
+  background: #edf5ff;
+  padding: 8px;
+  border-radius: 10px;
+  box-sizing: content-box;
+}
+.directory-city-context p { margin: 13px 0 0; line-height: 1.75; font-size: 16px; color: #394d69; }
+.directory-faq-list details, .directory-nearby li { border-top: 1px solid #e6edf6; }
+.directory-faq-list summary, .directory-nearby a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  line-height: 1.5;
+  font-size: 15px;
+  color: #253b59;
+  cursor: pointer;
+  text-decoration: none;
+}
+.directory-faq-list summary { list-style: none; justify-content: space-between; font-weight: 600; }
 .directory-faq-list summary::-webkit-details-marker { display: none; }
-.directory-faq-toggle { font-size: 22px; color: #2563eb; flex-shrink: 0; transition: transform .15s; }
-.directory-faq-list details[open] .directory-faq-toggle { transform: rotate(45deg); }
-.directory-faq-list p { margin: 0; padding: 0 16px 16px; color: #475569; font-size: 14px; line-height: 1.65; }
-.directory-nearby .directory-distance-note { margin: -6px 0 14px; font-size: 13px; line-height: 1.6; color: #475569; }
-.directory-nearby ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.directory-nearby a { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 100%; min-height: 78px; padding: 14px; background: #fff; border: 1px solid #dce5ef; border-radius: 10px; color: #1e40af; text-decoration: none; box-sizing: border-box; }
-.directory-nearby a:hover { border-color: #93c5fd; background: #f8fbff; }
-.directory-nearby a > span { min-width: 0; }
-.directory-nearby strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
-.directory-nearby small { display: block; margin-top: 5px; color: #475569; font-size: 12px; }
-.directory-support summary:focus-visible, .directory-support a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; border-radius: 8px; }
-@media (max-width: 850px) { .directory-support { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
-@media (max-width: 380px) { .directory-nearby ul { grid-template-columns: minmax(0, 1fr); } }
+.directory-faq-list svg { color: #2563eb; }
+.directory-faq-list details[open] summary { background: #edf5ff; color: #194fc1; }
+.directory-faq-list details[open] summary svg { transform: rotate(180deg); }
+.directory-faq-list p { margin: 0; padding: 14px 22px 18px; line-height: 1.65; font-size: 15px; color: #40516d; }
+.directory-nearby .directory-distance-note { margin: -9px 22px 14px; font-size: 13px; line-height: 1.5; color: #52637b; }
+.directory-nearby ul { padding: 0; margin: 0; list-style: none; }
+.directory-nearby a { padding-block: 12px; }
+.directory-nearby strong { font-weight: 500; overflow-wrap: anywhere; }
+.directory-nearby small { margin-left: auto; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; color: #52637b; }
+.directory-nearby a svg { transform: rotate(-90deg); color: #6080a8; }
+.directory-support :is(summary,a):hover { background: #f3f8ff; color: #194fc1; }
+.directory-support :is(summary,a):focus-visible, .directory-progress button:focus-visible { outline: 3px solid #80afff; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .directory-faq-list summary svg { transition: transform .18s; }
+  .directory-faq-list details[open] p { animation: faq-enter .2s ease-out; }
+  .directory-progress button:disabled svg { animation: progress-pulse .6s infinite alternate; }
+  .directory-progress progress::-webkit-progress-value { transition: width .2s; }
+}
+@keyframes faq-enter { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes progress-pulse { to { opacity: .3; transform: translateY(3px); } }
+@media (max-width: 850px) {
+  .directory-support { grid-template-columns: minmax(0,1fr); gap: 18px; }
+}
+@media (max-width: 600px) {
+  .section.directory-city-context { padding: 18px; }
+  .directory-city-context p { font-size: 15px; }
+  .directory-support h2, .directory-city-context h2 { font-size: 18px; }
+  .directory-support h2, .directory-faq-list summary, .directory-faq-list p, .directory-nearby a { padding-inline: 16px; }
+  .directory-nearby .directory-distance-note { margin-inline: 16px; }
+}

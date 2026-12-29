@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { clinicMatches, EMPTY_FILTERS, type DirectoryFilters } from '@/lib/directorySearch'
 import { insurancePlans } from '@/lib/insurance'
@@ -97,6 +98,12 @@ export default function ClinicCard({
           ? 'directory-result-featured'
           : ''
       }`}
+      onClickCapture={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          (event.target as Element).closest('.practice-contact,dialog')) return
+        const state = window.history.state
+        window.history.replaceState({ ...state, directoryScroll: window.scrollY }, '')
+      }}
       onClick={(e) => {
         if (
           (e.target as HTMLElement).closest(
@@ -127,12 +134,12 @@ export default function ClinicCard({
             )}
 
             <h3 className="directory-result-name">
-              <a
+              <Link prefetch={false}
                 href={detailUrl}
                 onClick={(e) => { e.stopPropagation() }}
               >
                 {clinic.name}
-              </a>
+              </Link>
             </h3>
 
           </div>
@@ -229,9 +236,9 @@ export default function ClinicCard({
           city={citySlug}
           clinicName={clinic.name}
         />
-        <a href={detailUrl} className="directory-profile-link">
+        <Link prefetch={false} href={detailUrl} className="directory-profile-link">
           View practice details <Icon name="arrow" />
-        </a>
+        </Link>
       </div>
 
     </article>

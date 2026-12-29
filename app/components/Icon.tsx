@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 
 const paths = {
+  question: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14 M12 17v.1',
+  down: 'm6 9 6 6 6-6',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
   menu: 'M3 6h18M3 12h18M3 18h18',
   mail: 'M3 5h18v14H3z M3 6l9 7 9-7',

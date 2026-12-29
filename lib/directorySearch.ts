@@ -27,7 +27,7 @@ export function writeDirectorySearch(params: URLSearchParams, search: DirectoryS
     if (search[key]) next.set(key, search[key]); else next.delete(key)
   }
   if (search.sort !== 'featured') next.set('sort', search.sort); else next.delete('sort')
-  if (search.shown > PAGE_SIZE) next.set('shown', String(search.shown)); else next.delete('shown')
+  next.delete('shown')
   return next
 }
 

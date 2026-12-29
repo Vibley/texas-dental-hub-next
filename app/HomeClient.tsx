@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import ClinicCard from './components/ClinicCard'
+import DirectoryProgress from '@/app/components/DirectoryProgress'
 import FilterBar from './components/FilterBar'
 import DirectoryToolbar from './components/DirectoryToolbar'
 import useDirectorySearch from './components/useDirectorySearch'
@@ -25,7 +26,7 @@ export default function HomePage({
   initialClinics: Clinic[]
 }) {
   const clinics = initialClinics
-  const { filters, setFilters, filteredClinics, visibleClinics, hasMoreClinics, sort, setSort, handleLoadMore, hasFilters, resetFilters } = useDirectorySearch(clinics)
+  const { filters, setFilters, filteredClinics, visibleClinics, sort, setSort, handleLoadMore, hasFilters, resetFilters } = useDirectorySearch(clinics)
 
   /*
    * Find the closest cities to Houston for
@@ -91,28 +92,11 @@ export default function HomePage({
             </div>
 
 
-            {/* =================================================
-                LOAD MORE
-                ================================================= */}
-
-            {hasMoreClinics && (
-
-              <div className="directory-load-more">
-
-                <button
-                  type="button"
-                  className="directory-load-more-button"
-                  onClick={handleLoadMore}
-                >
-                  Load More Dentists
-                </button>
-
-              
-              </div>
-
-            )}
-
-
+            <DirectoryProgress
+              shown={visibleClinics.length}
+              total={filteredClinics.length}
+              onMore={handleLoadMore}
+            />
           </>
         ) : (
 

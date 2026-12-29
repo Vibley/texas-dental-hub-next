@@ -37,9 +37,6 @@
 .directory-results-list .directory-featured-badge { font-size: 12px; }
 .directory-results-list .directory-profile-link { display: inline-block; font-size: 14px; padding: 6px 0; }
 .directory-results-list .directory-result-actions { align-self: center; }
-.directory-city-context { margin-top: 36px; max-width: 780px; }
-.directory-city-context h2 { font-size: 22px; }
-.directory-city-context p { font-size: 16px; line-height: 1.7; color: #475569; }
 .directory-match-summary { margin-top: 14px; padding: 12px 14px; background: #f0f7ff; border: 1px solid #dbeafe; border-radius: 10px; }
 .directory-match-label { font-size: 12px; font-weight: 650; color: #1e40af; }
 .directory-match-summary ul { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 7px 0 0; padding: 0; list-style: none; }

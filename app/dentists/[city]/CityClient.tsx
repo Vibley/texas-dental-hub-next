@@ -1,12 +1,14 @@
 "use client"
 
 
+import DirectoryProgress from '@/app/components/DirectoryProgress'
 import FilterBar from "@/app/components/FilterBar"
 import ClinicCard from "@/app/components/ClinicCard"
 import DirectoryToolbar from "@/app/components/DirectoryToolbar"
 import useDirectorySearch from "@/app/components/useDirectorySearch"
 import DirectoryEmptyState from "@/app/components/DirectoryEmptyState"
 import DirectorySupportingContent from '@/app/components/DirectorySupportingContent'
+import Icon from '@/app/components/Icon'
 import type { Clinic } from "@/app/types"
 
 type CitySeo = {
@@ -37,7 +39,7 @@ export default function CityClient({
     city_slug: string
   }[]
 }) {
-  const { filters, setFilters, filteredClinics, visibleClinics, hasMoreClinics, sort, setSort, handleLoadMore, hasFilters, resetFilters } = useDirectorySearch(clinics)
+  const { filters, setFilters, filteredClinics, visibleClinics, sort, setSort, handleLoadMore, hasFilters, resetFilters } = useDirectorySearch(clinics)
 
   return (
     <div className="container">
@@ -98,29 +100,11 @@ export default function CityClient({
             </div>
 
 
-            {/* =================================================
-                LOAD MORE
-                ================================================= */}
-
-            {hasMoreClinics && (
-
-              <div className="directory-load-more">
-
-                <button
-                  type="button"
-                  className="directory-load-more-button"
-                  onClick={handleLoadMore}
-                >
-                  Load More Dentists
-                </button>
-
-                
-
-              </div>
-
-            )}
-
-
+            <DirectoryProgress
+              shown={visibleClinics.length}
+              total={filteredClinics.length}
+              onMore={handleLoadMore}
+            />
           </>
         ) : (
 
@@ -133,7 +117,7 @@ export default function CityClient({
 
       {(citySeo?.intro_paragraph1 || citySeo?.intro_paragraph2) && (
         <section className="section directory-city-context">
-          <h2>Finding dental care in {cityName}</h2>
+          <h2><Icon name="pin" /> Finding dental care in {cityName}, TX</h2>
           {citySeo.intro_paragraph1 && <p>{citySeo.intro_paragraph1}</p>}
           {citySeo.intro_paragraph2 && <p>{citySeo.intro_paragraph2}</p>}
         </section>

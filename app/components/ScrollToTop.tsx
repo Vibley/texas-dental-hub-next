@@ -41,6 +41,7 @@ export default function ScrollToTop() {
   const router = useRouter()
   const pendingSearch = useRef<string | null>(null)
   const historyNavigation = useRef(false)
+  const previousPath = useRef(pathname)
   const firstRender = useRef(true)
   useEffect(() => {
     function handlePopState() { historyNavigation.current = true; pendingSearch.current = null }
@@ -77,12 +78,24 @@ export default function ScrollToTop() {
   useEffect(() => {
     const restoringHistory = historyNavigation.current || (firstRender.current &&
       (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward')
+    const previous = previousPath.current
+    previousPath.current = pathname
+    if (!restoringHistory && /^\/dentists\/[^/]+\/[^/]+$/.test(pathname) &&
+      (previous === pathname.slice(0, pathname.lastIndexOf('/')) ||
+        (previous === '/' && pathname.startsWith('/dentists/houston/')))) {
+      window.history.replaceState({ ...window.history.state, fromDirectory: true }, '')
+    }
     firstRender.current = false
     historyNavigation.current = false
     const hash = pendingSearch.current === pathname ? '#find' : window.location.hash
     pendingSearch.current = null
     if (sections.has(hash)) {
       const frame = requestAnimationFrame(() => scrollToSection(hash))
+      return () => cancelAnimationFrame(frame)
+    }
+    if (restoringHistory && typeof window.history.state?.directoryScroll === 'number') {
+      const top = window.history.state.directoryScroll
+      const frame = requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' }))
       return () => cancelAnimationFrame(frame)
     }
     if (hash || restoringHistory) return

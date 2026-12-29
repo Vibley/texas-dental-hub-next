@@ -17,7 +17,7 @@ const query = new URLSearchParams('service=General+Dentistry&insurance=Aetna&ava
 const parsed = search.readDirectorySearch(query)
 assert.equal(parsed.shown, 30)
 assert.equal(parsed.insurance, 'Aetna')
-assert.equal(search.writeDirectorySearch(query, parsed).toString(), query.toString())
+assert.equal(search.writeDirectorySearch(query, parsed).toString(), query.toString().replace('&shown=30', ''))
 const cleared = search.writeDirectorySearch(query, { ...parsed, ...search.EMPTY_FILTERS, shown: 10 })
 assert.equal(cleared.has('insurance'), false)
 assert.equal(cleared.has('shown'), false)
