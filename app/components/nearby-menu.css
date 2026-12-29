@@ -1,0 +1,58 @@
+.nearby-menu { position: relative; }
+.nearby-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #314462;
+  cursor: pointer;
+  list-style: none;
+}
+.nearby-menu summary::-webkit-details-marker { display: none; }
+.nearby-menu summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.nearby-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.nearby-menu[open] summary, .nearby-menu summary:hover { color: #215bd8; }
+.nearby-menu > div {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  padding: 10px;
+  background: white;
+  border: 1px solid #dce6f3;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #142e591c;
+}
+.nearby-menu strong, .nearby-menu p { display: block; padding: 8px 12px; color: #52637b; font-size: 14px; }
+.hub-nav .nearby-menu a { display: block; padding: 11px 12px; border-radius: 8px; font-weight: 500; }
+.hub-nav .nearby-menu a:hover { background: #edf5ff; text-decoration: none; }
+
+.hub-toggle { display: none; }
+.hub-nav .find-dentist { display: inline-flex; align-items: center; gap: 7px; }
+.hub-nav a[aria-current="page"] { color: #215bd8; }
+@media (max-width: 900px) {
+  .topbar .hub-toggle {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    background: #f1f6ff; border: 1px solid #d6e5fb; border-radius: 10px; color: #184dae;
+  }
+  .hub-toggle svg { width: 23px; height: 23px; }
+  .topbar .hub-nav {
+    display: none; position: absolute; top: 100%; inset-inline: 0;
+    max-height: calc(100dvh - 82px); overflow-y: auto; background: white;
+    padding: 12px var(--hub-gutter) 18px; box-shadow: 0 14px 24px #10204418;
+  }
+  .topbar .hub-nav[data-open="true"] { display: grid; gap: 4px; }
+  .hub-nav > a, .nearby-menu summary { padding: 13px 12px; }
+  .nearby-menu > div { position: static; transform: none; width: auto; box-shadow: none; background: #f7faff; max-height: none; }
+}

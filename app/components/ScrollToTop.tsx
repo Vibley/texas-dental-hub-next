@@ -14,12 +14,24 @@ function scrollToSection(hash: string) {
   if (sections.has(window.location.hash)) {
     history.replaceState(history.state, '', location.pathname + location.search)
   }
+  if (hash === '#find') {
+    const city = destination.querySelector('select')
+    city?.focus({ preventScroll: true })
+    // A sticky panel's viewport position changes as the results scroll.
+    const hero = destination.previousElementSibling
+    const bottom = hero?.getBoundingClientRect().bottom ?? destination.getBoundingClientRect().top
+    const header = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0
+    window.scrollTo({ top: window.scrollY + bottom - header, behavior })
+    if (behavior === 'smooth') {
+      destination.animate([{ outline: '3px solid #80afff' }, { outline: '3px solid transparent' }], 1500)
+    }
+    return
+  }
   if (hash !== '#top') destination.tabIndex = -1
   destination.focus({ preventScroll: true })
   if (hash === '#footer-cities-title') {
     destination.scrollIntoView({ behavior, block: 'start' })
   } else {
-    // The directory filters stick below the header as the page scrolls.
     window.scrollTo({ top: 0, behavior })
   }
 }
@@ -27,24 +39,25 @@ function scrollToSection(hash: string) {
 export default function ScrollToTop() {
   const pathname = usePathname()
   const router = useRouter()
-  const pendingSearch = useRef(false)
+  const pendingSearch = useRef<string | null>(null)
   const historyNavigation = useRef(false)
   const firstRender = useRef(true)
   useEffect(() => {
-    function handlePopState() { historyNavigation.current = true; pendingSearch.current = false }
+    function handlePopState() { historyNavigation.current = true; pendingSearch.current = null }
     function handleClick(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       const link = event.target instanceof Element ? event.target.closest('a') : null
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return
       const target = new URL(link.href, window.location.href)
       if (target.origin !== window.location.origin) return
-      pendingSearch.current = false
-      if (sections.has(target.hash)) {
+      pendingSearch.current = null
+      const hash = link.hasAttribute('data-find') ? '#find' : target.hash
+      if (sections.has(hash)) {
         event.preventDefault()
         if (target.pathname === location.pathname) {
-          scrollToSection(target.hash)
+          scrollToSection(hash)
         } else {
-          pendingSearch.current = true
+          pendingSearch.current = target.pathname
           router.push(target.pathname + target.search, { scroll: false })
         }
         return
@@ -66,8 +79,8 @@ export default function ScrollToTop() {
       (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward')
     firstRender.current = false
     historyNavigation.current = false
-    const hash = pendingSearch.current && pathname === '/' ? '#find' : window.location.hash
-    pendingSearch.current = false
+    const hash = pendingSearch.current === pathname ? '#find' : window.location.hash
+    pendingSearch.current = null
     if (sections.has(hash)) {
       const frame = requestAnimationFrame(() => scrollToSection(hash))
       return () => cancelAnimationFrame(frame)

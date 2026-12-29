@@ -5,17 +5,74 @@ import Link from 'next/link'
 import { inquiries } from '@/lib/inquiries'
 import CitySearch from './CitySearch'
 
-function toCityKey(city: string) {
-  return city
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
+import Icon from './Icon'
+import { useEffect, useRef, useState } from 'react'
+import { getNearbyCities, type CityLocation } from '@/lib/nearbyCities'
+import './nearby-menu.css'
+
+function NearbyMenu({ cities, slug }: { cities: CityLocation[]; slug: string }) {
+  const menu = useRef<HTMLDetailsElement>(null)
+  const city = cities.find(item => item.city_slug === slug)
+  const nearby = getNearbyCities(cities, slug, 6)
+
+  useEffect(() => {
+    function dismiss(event: Event) {
+      if (menu.current && !menu.current.contains(event.target as Node)) menu.current.open = false
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [])
+
+  return (
+    <details ref={menu} className="nearby-menu" onKeyDown={event => {
+      if (event.key === 'Escape' && event.currentTarget.open) {
+        event.stopPropagation()
+        event.currentTarget.open = false
+        event.currentTarget.querySelector('summary')?.focus()
+      }
+    }}>
+      <summary>Browse cities</summary>
+      <div>
+        <strong>{city ? 'Cities near ' + city.city_name : 'Nearby cities'}</strong>
+        {nearby.map(item => (
+          <Link key={item.city_slug} href={'/dentists/' + item.city_slug}
+            onClick={() => { if (menu.current) menu.current.open = false }}>
+            {item.city_name}
+          </Link>
+        ))}
+        {!nearby.length && <p>No nearby cities are listed for this area.</p>}
+      </div>
+    </details>
+  )
 }
 
-export default function Header({ cities }: { cities: string[] }) {
+export default function Header({ cities }: { cities: CityLocation[] }) {
   const pathname = usePathname()
   const isDirectory = pathname === '/' || /^\/dentists\/[^/]+\/?$/.test(pathname)
   const isClinicDetail = /^\/dentists\/[^/]+\/[^/]+\/?$/.test(pathname)
+
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const nav = useRef<HTMLElement>(null)
+  const searchPath = isDirectory ? pathname : isClinicDetail ? pathname.split('/').slice(0, 3).join('/') : '/'
+
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event: Event) {
+      const target = event.target as Node
+      if (!nav.current?.contains(target) && !toggle.current?.contains(target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [open])
 
   const showNav = isDirectory || isClinicDetail || pathname === "/about" || Object.hasOwn(inquiries, pathname)
 
@@ -30,21 +87,32 @@ export default function Header({ cities }: { cities: string[] }) {
           </div>
         </Link>
         {showNav && (
-          <nav className="hub-nav" aria-label="Main">
-            <Link href={isDirectory ? '#find' : '/#find'}>Find a dentist</Link>
-            <a href="#footer-cities-title">Browse cities</a>
+          <>
+          <button className="hub-toggle" type="button" ref={toggle} aria-label="Main menu"
+            aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}
+            onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }}>
+            <Icon name={open ? 'close' : 'menu'} />
+          </button>
+          <nav ref={nav} id="main-nav" className="hub-nav" aria-label="Main" data-open={open}
+            onClick={event => { if ((event.target as Element).closest('a')) setOpen(false) }}
+            onKeyDown={event => {
+              if (event.key === 'Escape' && open) {
+                setOpen(false)
+                toggle.current?.focus()
+              }
+            }}>
+            <Link className="find-dentist" data-find href={searchPath} aria-current={isDirectory ? 'page' : undefined}>
+              <Icon name="search" /> Find a dentist
+            </Link>
+            {isDirectory || isClinicDetail
+              ? <NearbyMenu key={pathname} cities={cities} slug={pathname.split('/')[2] || 'houston'} />
+              : <a href="#footer-cities-title">Popular cities</a>}
             <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>About us</Link>
-            <Link href="/list-your-practice">List your practice</Link>
+            <Link href="/list-your-practice" aria-current={pathname === "/list-your-practice" ? "page" : undefined}>List your practice</Link>
           </nav>
+          </>
         )}
-      {!showNav && <div className="city-search-wrapper">
-  <CitySearch
-    cities={cities.map((c) => ({
-      city_name: c,
-      city_slug: toCityKey(c),
-    }))}
-  />
-</div>}
+        {!showNav && <div className="city-search-wrapper"><CitySearch cities={cities} /></div>}
 
 
 

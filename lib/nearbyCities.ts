@@ -1,4 +1,4 @@
-type CityLocation = {
+export type CityLocation = {
   city_name: string
   city_slug: string
   latitude?: number | string | null

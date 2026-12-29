@@ -30,7 +30,7 @@ export default function AboutPage() {
             and office hours, then call the practice or request an appointment.
             The office confirms your appointment and can check your coverage.
           </p>
-          <Link href="/#find">Find a dentist <Icon name="arrow" /></Link>
+          <Link data-find href="/">Find a dentist <Icon name="arrow" /></Link>
         </section>
         <section>
           <h2><Icon name="tooth" /> For dental practices</h2>

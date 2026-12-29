@@ -28,10 +28,10 @@ export default async function RootLayout({
   
 const { data } = await supabaseAdmin
   .from("city_seo_content")
-  .select("city_name")
+  .select("city_name, city_slug, latitude, longitude")
   .order("city_name");
 
-const cities = data?.map((c) => c.city_name) || [];
+const cities = data ?? [];
 
 
 

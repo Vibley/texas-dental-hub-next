@@ -10,7 +10,9 @@ const listingUrl = '/list-your-practice'
 const cities = ['Houston', 'Dallas', 'Austin', 'San Antonio', 'Fort Worth', 'El Paso', 'Arlington', 'Corpus Christi']
 
 export default function SiteFooter() {
-  const hideInvite = Object.hasOwn(inquiries, usePathname())
+  const pathname = usePathname()
+  const hideInvite = Object.hasOwn(inquiries, pathname)
+  const searchPath = pathname.match(/^\/dentists\/[^/]+/)?.[0] ?? '/'
   return (
     <footer className="hub-footer">
       {!hideInvite && (
@@ -45,7 +47,7 @@ export default function SiteFooter() {
           <h2 id="footer-explore-title">Explore</h2>
           <ul>
             <li><Link href="/">Home</Link></li>
-            <li><Link href="/#find">Find a dentist</Link></li>
+            <li><Link data-find href={searchPath}>Find a dentist</Link></li>
             <li><Link href="/contact">Contact us</Link></li>
             <li><Link href="/about">About us</Link></li>
           </ul>
