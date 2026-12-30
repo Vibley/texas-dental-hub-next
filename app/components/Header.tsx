@@ -129,7 +129,9 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
     }
   }, [open])
 
-  const showNav = isDirectory || isClinicDetail || pathname === "/about" || Object.hasOwn(inquiries, pathname)
+  const showDirectoryLinks = isDirectory || isClinicDetail
+  const showNav = showDirectoryLinks || Object.hasOwn(inquiries, pathname) ||
+    ['/about', '/privacy-policy', '/terms-of-service', '/disclaimer'].includes(pathname)
 
   return (
     <div className="topbar">
@@ -156,12 +158,14 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
                 toggle.current?.focus()
               }
             }}>
-            <Link className="find-dentist" data-find href={searchPath} aria-current={isDirectory ? 'page' : undefined}>
-              <Icon name="search" /> Find a dentist
-            </Link>
-            {isDirectory || isClinicDetail
-              ? <NearbyMenu key={pathname} cities={cities} slug={pathname.split('/')[2] || 'houston'} />
-              : <a href="#footer-cities-title">Popular cities</a>}
+            {showDirectoryLinks && (
+              <>
+                <Link className="find-dentist" data-find href={searchPath} aria-current={isDirectory ? 'page' : undefined}>
+                  <Icon name="search" /> Find a dentist
+                </Link>
+                <NearbyMenu key={pathname} cities={cities} slug={pathname.split('/')[2] || 'houston'} />
+              </>
+            )}
             <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>About us</Link>
             <Link href="/list-your-practice" aria-current={pathname === "/list-your-practice" ? "page" : undefined}>List your practice</Link>
           </nav>
