@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useId, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import CitySearch from './CitySearch'
 import { insurancePlans } from '@/lib/insurance'
 import { EMPTY_FILTERS, type DirectoryFilters } from '@/lib/directorySearch'
 import Icon from './Icon'
@@ -17,7 +17,7 @@ type Props = {
 }
 
 export default function FilterBar({ clinics, filters, onChange, cities = [], currentCity = 'houston' }: Props) {
-  const router = useRouter()
+  const cityName = cities.find(city => city.city_slug === currentCity)?.city_name
   const filtersId = useId()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const { service: serviceFilter, insurance: insuranceFilter, availability: practiceFilter, zip: zipFilter } = filters
@@ -65,12 +65,10 @@ export default function FilterBar({ clinics, filters, onChange, cities = [], cur
     <div className="filter-wrapper">
 
       <div id={filtersId} className={`filter-row ${filtersOpen ? "" : "mobile-filters-collapsed"}`}>
-        <label className="directory-field">
+        <div className="directory-field">
           <span><Icon name="pin" /> City</span>
-          <select aria-label="City" value={currentCity} onChange={event => router.push(`/dentists/${event.target.value}`)}>
-            {cities.map(city => <option key={city.city_slug} value={city.city_slug}>{city.city_name}, TX</option>)}
-          </select>
-        </label>
+          <CitySearch key={currentCity} cities={cities} currentCity={cityName} />
+        </div>
 
         {/* SERVICE */}
 

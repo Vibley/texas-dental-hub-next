@@ -101,11 +101,11 @@ export default function CardCTA({
     <>
       <div className="practice-contact">
         <div className="card-actions card-cta practice-contact-actions">
-          <button type="button" className="contact-primary" onClick={handleAppointmentClick}>
-            <Icon name="calendar" /> Request appointment
+          <button type="button" className="contact-primary" aria-label="Request appointment" onClick={handleAppointmentClick}>
+            <Icon name="calendar" /> <span><span className="contact-label-extra">Request </span>appointment</span>
           </button>
           {phone && <a className="contact-secondary" href={`tel:${phone.replace(/[^0-9+]/g, '')}`} onClick={event => { event.stopPropagation(); trackCall() }}>
-            <Icon name="phone" /> Call office
+            <Icon name="phone" /> <span>Call<span className="contact-label-extra"> office</span></span>
           </a>}
 
         </div>

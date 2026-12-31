@@ -113,7 +113,6 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)
-  const searchPath = isDirectory ? pathname : isClinicDetail ? pathname.split('/').slice(0, 3).join('/') : '/'
 
   useEffect(() => {
     if (!open) return
@@ -156,14 +155,7 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
               }
             }}>
             {showDirectoryLinks && (
-              <>
-                {isClinicDetail && (
-                  <Link className="find-dentist" data-find href={searchPath}>
-                    <Icon name="search" /> Find a dentist
-                  </Link>
-                )}
-                <NearbyMenu key={pathname} cities={cities} slug={pathname.split('/')[2] || 'houston'} />
-              </>
+              <NearbyMenu key={pathname} cities={cities} slug={pathname.split('/')[2] || 'houston'} />
             )}
             <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>
               <span className="mobile-nav-icon"><Icon name="info" /></span>About us

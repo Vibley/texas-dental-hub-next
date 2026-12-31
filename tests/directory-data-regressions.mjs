@@ -30,6 +30,7 @@ const supabase = {
 function load(file) {
   const exports = {}
   const mocks = {
+    '@/app/components/PracticeThumbnail': { default: () => null },
     '@/app/components/RatingStars': { default: () => null },
     '@/lib/nearbyCities': {getNearbyCities: () => []}, '@/app/components/DirectoryBackLink': {default: () => null},
     '@/app/components/Icon': { default: () => null },

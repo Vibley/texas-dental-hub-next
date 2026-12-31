@@ -26,6 +26,7 @@ const supabase = {
 const notFound = () => { throw new Error('NOT_FOUND') }
 const cityModule = load('lib/city.ts', { react: {cache: fn => fn}, 'next/navigation': {notFound}, '@/app/components/Icon': {default: () => null}, '@/app/components/PhoneNumber': {default: () => null}, '@/app/components/PracticeHours': {default: () => null}, '@/lib/supabase': {supabase} })
 const mocks = {
+    '@/app/components/PracticeThumbnail': { default: () => null },
     '@/app/components/RatingStars': { default: () => null },
     '@/lib/nearbyCities': {getNearbyCities: () => []}, '@/app/components/DirectoryBackLink': {default: () => null}, '@/app/components/PhoneNumber': {default: () => null}, '@/app/components/Icon': {default: () => null}, '@/app/components/PracticeHours': {default: () => null}, '@/lib/city': cityModule, '@/lib/supabase': {supabase}, '@/lib/insurance': insurance, 'next/navigation': {notFound}, './CityClient': {default: () => null}, '@/app/components/ScrollToTop': {default: () => null}, '@/app/components/CardCTA': {default: () => null} }
 const cityPage = load('app/dentists/[city]/page.tsx', mocks)

@@ -12,10 +12,19 @@ const cities = ['Houston', 'Dallas', 'Austin', 'San Antonio', 'Fort Worth', 'El 
 export default function SiteFooter() {
   const pathname = usePathname()
   const hideInvite = Object.hasOwn(inquiries, pathname)
+  const isClinic = /^\/dentists\/[^/]+\/[^/]+\/?$/.test(pathname)
   const searchPath = pathname.match(/^\/dentists\/[^/]+/)?.[0] ?? '/'
   return (
     <footer className="hub-footer">
-      {!hideInvite && (
+      {isClinic ? (
+        <section className="clinic-invite" aria-labelledby="invite-title">
+          <h2 id="invite-title">For dental professionals</h2>
+          <div>
+            <Link href="/claim-listing">Claim this listing <Icon name="arrow" /></Link>
+            <Link href={listingUrl}>Add a practice <Icon name="arrow" /></Link>
+          </div>
+        </section>
+      ) : !hideInvite && (
         <section className="hub-invite" aria-labelledby="invite-title">
           <div className="hub-invite-inner">
             <div>
@@ -27,13 +36,6 @@ export default function SiteFooter() {
         </section>
       )}
       <div className="hub-footer-content">
-        <div className="hub-footer-brand">
-          <Link href="/" className="hub-footer-logo" aria-label="TexasDentalHub home">
-            <img src="/brand/texas-dental-hub.png" alt="" width="2172" height="724" />
-          </Link>
-          <p>Helping Texans find local dentists and connect directly with dental practices.</p>
-          <span className="hub-local">Made for Texas <span aria-hidden="true">&#9829;</span></span>
-        </div>
         <nav className="hub-footer-cities" aria-labelledby="footer-cities-title">
           <h2 id="footer-cities-title">Popular Cities</h2>
           <ul>

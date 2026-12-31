@@ -1,6 +1,8 @@
 'use client'
 
+import PracticeThumbnail from './PracticeThumbnail'
 import Link from 'next/link'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { clinicMatches, EMPTY_FILTERS, type DirectoryFilters } from '@/lib/directorySearch'
 import { insurancePlans } from '@/lib/insurance'
@@ -23,6 +25,7 @@ type Clinic = {
   google_review_count?: number
   google_maps_url?: string
   google_formatted_address?: string
+  google_photo_reference?: string
 
   weekend_open?: string
   accepts_new_patients?: boolean
@@ -38,18 +41,18 @@ function slugify(text: string) {
 }
 
 function getClinicBadges(clinic: Clinic) {
-  const badges: string[] = []
+  const badges: { label: string; short: string }[] = []
 
   if (clinic.accepts_new_patients === true) {
-    badges.push('Accepting new patients')
+    badges.push({ label: 'Accepting new patients', short: 'New patients' })
   }
 
   if (clinic.emergency_available === true) {
-    badges.push('Emergency appointments')
+    badges.push({ label: 'Emergency appointments', short: 'Emergency' })
   }
 
   if (clinic.weekend_open?.trim().toLowerCase() === 'yes') {
-    badges.push('Open weekends')
+    badges.push({ label: 'Open weekends', short: 'Weekends' })
   }
 
   return badges
@@ -63,6 +66,7 @@ export default function ClinicCard({
   filters?: DirectoryFilters
 }) {
   const router = useRouter()
+  const [showPlans, setShowPlans] = useState(false)
 
   const citySlug = clinic.city
     .trim()
@@ -100,7 +104,7 @@ export default function ClinicCard({
       }`}
       onClickCapture={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-          (event.target as Element).closest('.practice-contact,dialog')) return
+          (event.target as Element).closest('.practice-contact,dialog,button')) return
         const state = window.history.state
         window.history.replaceState({ ...state, directoryScroll: window.scrollY }, '')
       }}
@@ -118,6 +122,7 @@ export default function ClinicCard({
     >
       <div className="practice-monogram" aria-hidden="true">
         {clinic.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
+        <PracticeThumbnail photo={clinic.google_photo_reference} />
       </div>
       <div className="directory-result-main">
 
@@ -153,6 +158,7 @@ export default function ClinicCard({
             clinic.google_rating > 0 ? (
               <>
                 <RatingStars rating={clinic.google_rating} />
+                <span className="card-short-text mobile-rating-star" aria-hidden="true">★</span>
 
                 <strong>
                   {clinic.google_rating.toFixed(1)}
@@ -163,7 +169,7 @@ export default function ClinicCard({
                   <span className="directory-review-count">
                     (
                     {clinic.google_review_count.toLocaleString()}
-                    {' '}Google reviews)
+                    {' '}<span className="card-full-text">Google </span>reviews)
                   </span>
                 )}
               </>
@@ -194,10 +200,12 @@ export default function ClinicCard({
 
             {badges.map((badge) => (
               <span
-                key={badge}
+                key={badge.label}
                 className="directory-badge"
               >
-                <Icon name="check" /> {badge}
+                <Icon name="check" />
+                <span className="card-full-text">{badge.label}</span>
+                <span className="card-short-text">{badge.short}</span>
               </span>
             ))}
 
@@ -211,14 +219,33 @@ export default function ClinicCard({
 
         {visibleServices.length > 0 && (
           <div className="practice-summary">
-            <Icon name="tooth" /> {visibleServices.join(' \u00b7 ')}
+            <Icon name="tooth" />
+            <span>
+              {visibleServices.slice(0, 2).join(' · ')}
+              {visibleServices.length > 2 && (
+                <span className="card-full-text"> · {visibleServices.slice(2).join(' · ')}</span>
+              )}
+            </span>
           </div>
         )}
         {plans.length > 0 && !filters.insurance && (
           <div className="practice-summary">
             <Icon name="shield" />
-            <span>Insurance: {plans.slice(0, 3).join(', ')}
+            <span className="card-full-text">Insurance: {plans.slice(0, 3).join(', ')}
               {plans.length > 3 && ` +${plans.length - 3} more`}
+            </span>
+            <span className="card-short-text">
+              <span className="sr-only">Insurance: </span>
+              {(showPlans ? plans : plans.slice(0, 2)).join(', ')}
+              {plans.length > 2 && (
+                <button type="button" className="insurance-toggle" aria-expanded={showPlans}
+                  onClick={event => {
+                    event.stopPropagation()
+                    setShowPlans(open => !open)
+                  }}>
+                  {showPlans ? 'Show less' : `+${plans.length - 2} more`}
+                </button>
+              )}
             </span>
           </div>
         )}

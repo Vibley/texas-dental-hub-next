@@ -10,24 +10,14 @@
   max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.3fr 1.4fr .8fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 36px;
-  padding-block: 46px 38px;
+  padding-block: 32px 28px;
 }
 .hub-footer-content > * { min-width: 0; }
 .hub-footer a { color: #cbd5e1; text-decoration: none; }
 .hub-footer a:hover { color: #93c5fd; text-decoration: underline; text-underline-offset: 4px; }
 .hub-footer a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 4px; border-radius: 3px; }
-.hub-footer .hub-footer-logo {
-  display: block;
-  box-sizing: border-box;
-  width: min(228px, 100%);
-  padding: 3px 12px;
-  background: white;
-  border-radius: 12px;
-}
-.hub-footer-logo img { display: block; width: 100%; height: auto; }
-.hub-footer-brand p { max-width: 290px; margin: 14px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.7; }
 .hub-footer-content h2 { margin: 0 0 14px; color: white; font-size: 16px; line-height: 1.5; letter-spacing: -.02em; scroll-margin-top: 100px; }
 .hub-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .hub-footer li { margin: 0; padding: 0; }
@@ -35,17 +25,18 @@
 .hub-footer-bottom { max-width: 1200px; margin: 0 auto; padding: 18px 0; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 13px; color: #b4c3d9; }
 .hub-footer-bottom p { margin: 0 auto 0 0; }
 .hub-footer-bottom nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+@media (min-width: 721px) {
+  .hub-footer-content > nav + nav { border-left: 1px solid #334155; padding-left: 24px; }
+}
 @media (max-width: 1000px) {
   .hub-footer-content { grid-template-columns: 1.6fr 1fr 1fr; gap: 28px; }
-  .hub-footer-brand { grid-column: 1 / -1; }
-  .hub-footer-brand p { max-width: 420px; }
 }
 @media (max-width: 720px) {
   .hub-footer-bottom { position: relative; }
   .hub-footer-bottom p { padding-right: 52px; }
   .hub-top { position: absolute; right: 0; top: 12px; }
-  .hub-footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; padding-block: 28px; }
-  .hub-footer-cities { grid-column: 1 / -1; }
+  .hub-footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; padding-block: 20px; }
+  .hub-footer-cities { grid-column: 1 / -1; padding-bottom: 16px; border-bottom: 1px solid #334155; }
   .hub-footer h2 { margin-bottom: 10px; }
   .hub-footer ul { gap: 4px; }
   .hub-footer li a { display: inline-block; padding-top: 5px; padding-bottom: 5px; }
@@ -53,6 +44,20 @@
   .hub-footer-bottom nav { gap: 8px 16px; }
 }
 
+.clinic-invite {
+  padding: 16px 8px 6px;
+  background: #f1f5f9;
+  border-block: 1px solid #dfe7f2;
+  text-align: center;
+}
+.hub-footer .clinic-invite h2 { margin: 0; color: #475569; font-size: 14px; font-weight: 600; }
+.clinic-invite > div { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 16px; }
+.hub-footer .clinic-invite a {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
+  color: #174fc9; font-size: 14px; font-weight: 600;
+}
+.clinic-invite svg { width: 14px; height: 14px; }
+.hub-footer .clinic-invite a:focus-visible { outline-color: #174fc9; }
 .hub-invite { background: linear-gradient(115deg,#edf5ff,#e0efff); color: #0b1936; }
 .hub-invite-inner {
   display: flex;
@@ -60,17 +65,6 @@
   justify-content: space-between;
   gap: 20px;
   padding-block: 36px;
-  position: relative;
-  isolation: isolate;
-}
-.hub-invite-inner::before {
-  content: '';
-  position: absolute;
-  inset: 8px 22% 8px auto;
-  width: 138px;
-  background: url('/brand/texas-dental-hub-mark.png') center / contain no-repeat;
-  opacity: .07;
-  z-index: -1;
 }
 .hub-invite h2 { margin: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.25; letter-spacing: -.035em; }
 .hub-invite p { margin: 6px 0 0; color: #405674; font-size: 15px; }
@@ -88,14 +82,9 @@
 }
 .hub-invite a:hover { color: white; background: #194ac0; text-decoration: none; }
 .hub-invite a:focus-visible { outline-color: #194ac0; }
-.hub-local { display: block; margin-top: 16px; color: #b5c8e5; font-size: 13px; }
-.hub-local span { color: #93c5fd; margin-left: 3px; }
 .hub-top { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 1px solid #61799b; border-radius: 10px; }
 .hub-top svg { transform: rotate(-90deg); }
 .hub-top:hover { background: #203b61; border-color: #93c5fd; }
-@media (max-width: 900px) {
-  .hub-invite-inner::before { display: none; }
-}
 @media (max-width: 720px) {
   .hub-invite-inner { flex-direction: column; align-items: flex-start; padding-block: 26px; gap: 16px; }
   .hub-footer-bottom nav { padding-top: 8px; }

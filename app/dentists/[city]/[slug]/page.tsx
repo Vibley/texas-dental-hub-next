@@ -1,4 +1,5 @@
 import "./profile.css"
+import PracticeThumbnail from "@/app/components/PracticeThumbnail"
 import RatingStars from "@/app/components/RatingStars"
 import DirectoryBackLink from "@/app/components/DirectoryBackLink"
 import PhoneNumber from "@/app/components/PhoneNumber"
@@ -299,13 +300,9 @@ export default async function ClinicDetail({
           <div className="tdh-clinic-hero-main">
             <div className="profile-initials" aria-hidden="true">
               {String(clinic.name).trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}
+              <PracticeThumbnail photo={clinic.google_photo_reference} />
             </div>
             <div className="profile-identity">
-              <div className="tdh-clinic-location-label">
-                Dental Practice in{" "}
-                {formattedCity}, TX
-              </div>
-
               <h1 className="tdh-clinic-title">
                 {clinic.name}
               </h1>
@@ -313,6 +310,7 @@ export default async function ClinicDetail({
               {clinic.google_rating != null && (
                 <div className="tdh-clinic-rating">
 
+                  <span className="profile-star" aria-hidden="true">&#9733;</span>
                   <RatingStars rating={Number(clinic.google_rating)} />
 
                   <strong>
@@ -330,15 +328,6 @@ export default async function ClinicDetail({
 
                 </div>
               )}
-
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tdh-clinic-hero-address"
-              >
-                <Icon name="pin" /> {address}
-              </a>
 
               {hasAvailabilityBadges && (
                 <div className="tdh-clinic-badges">
@@ -383,7 +372,7 @@ export default async function ClinicDetail({
             </div>
 
             <p className="tdh-clinic-request-note">
-              Your appointment is only booked once the office confirms it.
+              The office must confirm your request.
             </p>
 
           </aside>
@@ -395,35 +384,21 @@ export default async function ClinicDetail({
         {/* -------------------------------- */}
 
         <div className="tdh-clinic-layout">
-
-          <div className="tdh-clinic-main-column">
-
-            {/* PRACTICE INFORMATION */}
-
+          <aside className="profile-contact">
             <section className="tdh-clinic-section">
 
               <div className="tdh-clinic-section-header">
-                <h2><Icon name="pin" /> Contact & location</h2>
+                <h2>Contact & location</h2>
               </div>
 
               <div className="tdh-clinic-info-list">
 
                 <div className="tdh-clinic-info-row">
 
-                  <div className="tdh-clinic-info-label">
-                    Address
-                  </div>
-
+                  <Icon name="pin" />
                   <div className="tdh-clinic-info-value">
-
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {address}
-                    </a>
-                    <div><a className="practice-directions" href={mapsUrl} target="_blank" rel="noopener noreferrer"><Icon name="pin" /> Get directions <Icon name="external" /></a></div>
+                    {address}
+                    <div><a className="practice-directions" href={mapsUrl} target="_blank" rel="noopener noreferrer">Get directions <Icon name="external" /></a></div>
 
                   </div>
 
@@ -432,10 +407,7 @@ export default async function ClinicDetail({
                 {clinic.phone && (
                   <div className="tdh-clinic-info-row">
 
-                    <div className="tdh-clinic-info-label">
-                      Phone
-                    </div>
-
+                    <Icon name="phone" />
                     <div className="tdh-clinic-info-value">
                       <PhoneNumber phone={clinic.phone} clinicName={clinic.name} />
                     </div>
@@ -446,10 +418,7 @@ export default async function ClinicDetail({
                 {websiteUrl && (
                   <div className="tdh-clinic-info-row">
 
-                    <div className="tdh-clinic-info-label">
-                      Website
-                    </div>
-
+                    <Icon name="external" />
                     <div className="tdh-clinic-info-value">
 
                       <a
@@ -457,7 +426,7 @@ export default async function ClinicDetail({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Visit practice website <Icon name="external" />
+                        Visit practice website
                       </a>
 
                     </div>
@@ -470,6 +439,57 @@ export default async function ClinicDetail({
               </div>
 
             </section>
+            <details className="tdh-clinic-section profile-hours">
+              <summary>Office hours</summary>
+              <PracticeHours value={clinic.hours} />
+            </details>
+          </aside>
+          <div className="tdh-clinic-main-column">
+            {insurances.length > 0 && (
+              <section className="tdh-clinic-section">
+
+                <div className="tdh-clinic-section-header">
+
+                  <h2><Icon name="shield" /> Insurance plans</h2>
+
+                </div>
+
+                <div className="tdh-clinic-chip-list">
+
+                  {insurances.slice(0, 3).map(
+                    (
+                      insurance: string,
+                      index: number
+                    ) => (
+                      <span
+                        className="tdh-clinic-chip tdh-clinic-insurance-chip"
+                        key={`${insurance}-${index}`}
+                      >
+                        {insurance}
+                      </span>
+                    )
+                  )}
+
+                </div>
+                {insurances.length > 3 && (
+                  <details className="profile-plans">
+                    <summary>Show {insurances.length - 3} more plans</summary>
+                    <div className="tdh-clinic-chip-list">
+                      {insurances.slice(3).map(insurance => (
+                        <span className="tdh-clinic-chip tdh-clinic-insurance-chip" key={insurance}>{insurance}</span>
+                      ))}
+                    </div>
+                  </details>
+                )}
+                <p className="tdh-clinic-disclaimer">Confirm your plan and coverage with the office or insurer.</p>
+              </section>
+            )}
+            {hasCareCredit && (
+              <section className="tdh-clinic-section">
+                <h2>Financing</h2>
+                <p>CareCredit is listed as a financing option, not dental insurance. Confirm availability and terms with the practice.</p>
+              </section>
+            )}
 
             {/* SERVICES */}
 
@@ -499,267 +519,107 @@ export default async function ClinicDetail({
                   )}
 
                 </div>
-
-                <p className="tdh-clinic-disclaimer">
-                  Contact the dental office to
-                  confirm that the specific
-                  treatment you need is currently
-                  offered.
-                </p>
-
               </section>
             )}
+          </div>
 
-            {/* INSURANCE */}
+          <details className="tdh-clinic-section profile-questions">
+            <summary>Frequently asked questions</summary>
+            <div className="tdh-clinic-faq">
 
-            {hasCareCredit && (
-              <section className="tdh-clinic-section">
-                <h2>Financing</h2>
-                <p>CareCredit is listed as a financing option, not dental insurance. Confirm availability and terms with the practice.</p>
-              </section>
-            )}
-
-            {insurances.length > 0 && (
-              <section className="tdh-clinic-section">
-
-                <div className="tdh-clinic-section-header">
-
-                  <h2><Icon name="shield" /> Insurance plans</h2>
-
-                </div>
-
-                <div className="tdh-clinic-chip-list">
-
-                  {insurances.map(
-                    (
-                      insurance: string,
-                      index: number
-                    ) => (
-                      <span
-                        className="tdh-clinic-chip tdh-clinic-insurance-chip"
-                        key={`${insurance}-${index}`}
-                      >
-                        {insurance}
-                      </span>
-                    )
-                  )}
-
-                </div>
-
-                <p className="tdh-clinic-disclaimer">
-                  Insurance participation,
-                  networks, and coverage can
-                  change. Verify your specific
-                  plan and benefits with the
-                  dental office or your insurance
-                  company before receiving
-                  treatment.
-                </p>
-
-              </section>
-            )}
-
-            {/* ABOUT */}
-
-            <section className="tdh-clinic-section">
-
-              <div className="tdh-clinic-section-header">
-                <h2>
-                  About {clinic.name}
-                </h2>
-              </div>
-
-              <div className="tdh-clinic-about-text">
+              <details>
+                <summary>
+                  How do I request an
+                  appointment with{" "}
+                  {clinic.name}?
+                </summary>
 
                 <p>
-                  {clinic.name} is a dental
-                  practice located in{" "}
-                  {formattedCity}, Texas.
-                  TexasDentalHub provides
-                  practice information to help
-                  patients compare local dental
-                  offices and contact practices
-                  directly.
+                  You can use the Request
+                  Appointment option on this
+                  page to send an appointment
+                  request. The request is not a
+                  confirmed booking. The
+                  dental office should contact
+                  you to confirm availability,
+                  date, time, and other
+                  appointment details.
                 </p>
+              </details>
 
-                <p>
-                  Practice information,
-                  availability, services,
-                  insurance participation, and
-                  office hours can change.
-                  Contact the dental office
-                  directly to confirm details
-                  before scheduling treatment.
-                </p>
-
-              </div>
-
-            </section>
-
-            {/* FAQ */}
-
-            <section className="tdh-clinic-section">
-
-              <div className="tdh-clinic-section-header">
-                <h2>
-                  Frequently Asked Questions
-                </h2>
-              </div>
-
-              <div className="tdh-clinic-faq">
-
+              {clinic.accepts_new_patients ===
+                true && (
                 <details>
+
                   <summary>
-                    How do I request an
-                    appointment with{" "}
-                    {clinic.name}?
+                    Is {clinic.name} accepting
+                    new patients?
                   </summary>
 
                   <p>
-                    You can use the Request
-                    Appointment option on this
-                    page to send an appointment
-                    request. The request is not a
-                    confirmed booking. The
-                    dental office should contact
-                    you to confirm availability,
-                    date, time, and other
-                    appointment details.
+                    This practice is listed on
+                    TexasDentalHub as accepting
+                    new patients. Availability
+                    can change, so confirm
+                    current availability
+                    directly with the dental
+                    office.
                   </p>
+
                 </details>
+              )}
 
-                {clinic.accepts_new_patients ===
-                  true && (
-                  <details>
+              {clinic.emergency_available ===
+                true && (
+                <details>
 
-                    <summary>
-                      Is {clinic.name} accepting
-                      new patients?
-                    </summary>
+                  <summary>
+                    Does {clinic.name} offer
+                    emergency dental
+                    appointments?
+                  </summary>
 
-                    <p>
-                      This practice is listed on
-                      TexasDentalHub as accepting
-                      new patients. Availability
-                      can change, so confirm
-                      current availability
-                      directly with the dental
-                      office.
-                    </p>
+                  <p>
+                    This practice is listed as
+                    offering emergency dental
+                    availability. This does not
+                    guarantee immediate or
+                    same-day treatment. Contact
+                    the office to confirm that
+                    it can see you and treat
+                    your specific dental need.
+                  </p>
 
-                  </details>
-                )}
+                </details>
+              )}
 
-                {clinic.emergency_available ===
-                  true && (
-                  <details>
+              {insurances.length > 0 && (
+                <details>
 
-                    <summary>
-                      Does {clinic.name} offer
-                      emergency dental
-                      appointments?
-                    </summary>
+                  <summary>
+                    Does {clinic.name} accept
+                    my dental insurance?
+                  </summary>
 
-                    <p>
-                      This practice is listed as
-                      offering emergency dental
-                      availability. This does not
-                      guarantee immediate or
-                      same-day treatment. Contact
-                      the office to confirm that
-                      it can see you and treat
-                      your specific dental need.
-                    </p>
+                  <p>
+                    TexasDentalHub displays
+                    insurance information
+                    available for this
+                    practice. Insurance
+                    participation and coverage
+                    can change, so verify your
+                    specific plan with the
+                    dental office or your
+                    insurance company before
+                    treatment.
+                  </p>
 
-                  </details>
-                )}
-
-                {insurances.length > 0 && (
-                  <details>
-
-                    <summary>
-                      Does {clinic.name} accept
-                      my dental insurance?
-                    </summary>
-
-                    <p>
-                      TexasDentalHub displays
-                      insurance information
-                      available for this
-                      practice. Insurance
-                      participation and coverage
-                      can change, so verify your
-                      specific plan with the
-                      dental office or your
-                      insurance company before
-                      treatment.
-                    </p>
-
-                  </details>
-                )}
-
-              </div>
-
-            </section>
-
-          </div>
-
-          {/* -------------------------------- */}
-          {/* Sidebar */}
-          {/* -------------------------------- */}
-
-          <aside className="tdh-clinic-sidebar">
-            <section className="tdh-clinic-section profile-hours">
-              <div className="tdh-clinic-section-header">
-                <h2><Icon name="calendar" /> Office hours</h2>
-              </div>
-              <PracticeHours value={clinic.hours} />
-            </section>
-
-            {/* CLAIM LISTING */}
-
-            <div className="tdh-clinic-claim-card">
-
-              <div className="tdh-clinic-claim-eyebrow">
-                FOR DENTAL PRACTICES
-              </div>
-
-              <h2>
-                Own this dental practice?
-              </h2>
-
-              <p>
-                Claim your listing to manage
-                practice information and receive
-                appointment requests.
-              </p>
-
-              <a
-                href="/claim-listing"
-                className="tdh-clinic-claim-button"
-              >
-                Claim this listing
-              </a>
+                </details>
+              )}
 
             </div>
-
-          </aside>
-
+          </details>
         </div>
-
-        {/* -------------------------------- */}
-        {/* Bottom navigation */}
-        {/* -------------------------------- */}
-
-        <div className="tdh-clinic-bottom-nav">
-
-          <DirectoryBackLink city={city}>
-            ← All dentists in{" "}
-            {formattedCity}
-          </DirectoryBackLink>
-
-        </div>
-
       </main>
     </>
   )
