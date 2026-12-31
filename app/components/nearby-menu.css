@@ -1,3 +1,7 @@
+.topbar .hub-wordmark { width: 216px; height: auto; }
+@media (max-width: 900px) {
+  .topbar .hub-wordmark { width: min(184px, 58vw); }
+}
 .nearby-menu { position: relative; }
 .nearby-menu summary {
   display: flex;
@@ -102,10 +106,8 @@
 }
 @keyframes cities-open { from { opacity: 0; translate: 0 -5px; } }
 .hub-toggle { display: none; }
+.mobile-nav-icon { display: none; }
 .hub-nav .find-dentist { display: inline-flex; align-items: center; gap: 7px; }
-@media (width > 900px) {
-  .hub-nav .find-dentist[aria-current="page"] { display: none; }
-}
 .hub-nav a[aria-current="page"] { color: #215bd8; }
 @media (max-width: 900px) {
   .topbar .hub-toggle {
@@ -116,10 +118,25 @@
   .topbar .hub-nav {
     display: none; position: absolute; top: 100%; inset-inline: 0;
     max-height: calc(100dvh - 82px); overflow-y: auto; background: white;
-    padding: 12px var(--hub-gutter) 18px; box-shadow: 0 14px 24px #10204418;
+    padding: 8px var(--hub-gutter) 18px; box-shadow: 0 16px 32px #10204421, 0 100dvh 0 100dvh #10204440;
+    border-top: 1px solid #e8eef7; border-radius: 0 0 20px 20px;
   }
   .topbar .hub-nav[data-open="true"] { display: grid; gap: 4px; }
-  .hub-nav > a, .nearby-menu summary { padding: 13px 12px; }
+  .hub-nav .find-dentist { display: none; }
+  .hub-nav > a, .nearby-menu summary {
+    display: flex; align-items: center; min-height: 48px;
+    padding: 8px 12px 8px 6px; border-radius: 12px; gap: 12px;
+  }
+  .mobile-nav-icon {
+    display: grid; place-items: center; width: 36px; height: 36px;
+    border-radius: 11px; background: #edf4ff; color: #1855cc;
+  }
+  .hub-nav > a::after {
+    content: ''; width: 6px; height: 6px; border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+  }
+  .nearby-menu summary::after, .hub-nav > a::after { margin-left: auto; color: #536b8c; }
+  .nearby-menu[open] summary, .hub-nav > a[aria-current="page"] { background: #edf5ff; }
   .hub-nav .cities-list a { min-height: 44px; }
-  .nearby-menu > div { position: static; transform: none; width: auto; box-shadow: none; background: white; max-height: none; }
+  .nearby-menu > div { position: static; transform: none; width: auto; box-shadow: none; background: white; max-height: none; margin-top: 6px; }
 }

@@ -181,7 +181,7 @@ body:has(.directory-hero) { background: #f6f9fd; }
   .directory-hero::after {
     content: '';
     position: absolute;
-    background: url('/brand/texas-tooth-blue.svg') center / contain no-repeat;
+    background: url('/brand/texas-dental-hub-mark.png') center / contain no-repeat;
     width: 120px;
     height: 112px;
     top: 5px;
@@ -196,4 +196,39 @@ body:has(.directory-hero) { background: #f6f9fd; }
 }
 @media (forced-colors: active) {
   .directory-search .filter-row select, .directory-sort select { appearance: auto; }
+}
+
+@media (max-width: 600px) {
+  .site-content .directory-hero { padding: 22px 0 0; }
+  .site-content .directory-hero h1 { font-size: clamp(24px, 6.8vw, 30px); line-height: 1.14; text-wrap: balance; }
+  .directory-hero p { font-size: 14px; line-height: 1.45; text-wrap: balance; }
+  .site-content .directory-search { margin: 18px 0; padding: 10px; border-radius: 20px; }
+  .directory-search .filter-wrapper { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  .directory-search .filter-row { grid-column: 1 / -1; min-width: 0; }
+  .directory-search .mobile-filters-collapsed { grid-column: 1; }
+  .directory-search .mobile-filters-collapsed .directory-field span,
+  .directory-toolbar h2, .directory-sort label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .directory-search .mobile-filter-toggle {
+    margin: 0; border: 0; border-radius: 12px; background: #174fc9; color: white; padding: 10px 12px;
+  }
+  .mobile-filter-toggle[aria-expanded=true], .directory-search .active-filters { grid-column: 1 / -1; }
+  .directory-search .filter-row select { border-radius: 12px; }
+  .directory-toolbar { flex-direction: row; align-items: center; margin-bottom: 12px; gap: 6px; }
+  .directory-toolbar .result-count p { background: transparent; color: #102344; font-size: 16px; padding: 0; }
+  .directory-toolbar .directory-sort { width: auto; min-width: 0; }
+  .directory-sort select { font-size: 14px; font-weight: 550; }
+  .directory-results-list .directory-result {
+    position: relative; padding: 16px; border-radius: 20px; box-shadow: 0 5px 18px #1939700a;
+  }
+  .directory-result .practice-monogram {
+    display: grid; position: absolute; top: 16px; left: 16px; width: 44px; border-radius: 14px;
+    font-size: 16px; background: linear-gradient(140deg,#e4efff,#d8f6f4); color: #15477f;
+  }
+  .directory-result .directory-result-header { padding-left: 56px; min-height: 44px; }
+  .directory-results-list .directory-result-name { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+  .directory-result .directory-result-actions { border-top: 1px solid #e6edf6; padding-top: 12px; }
+  .directory-result .practice-contact-actions .contact-primary { font-size: 14px; }
+  .directory-result .directory-profile-link { min-height: 44px; }
 }

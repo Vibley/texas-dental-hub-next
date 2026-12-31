@@ -29,8 +29,7 @@ export default function SiteFooter() {
       <div className="hub-footer-content">
         <div className="hub-footer-brand">
           <Link href="/" className="hub-footer-logo" aria-label="TexasDentalHub home">
-            <img src="/brand/texas-tooth-light.svg" alt="" width="36" height="40" />
-            <span>TexasDental<span className="hub-footer-accent">Hub</span></span>
+            <img src="/brand/texas-dental-hub.png" alt="" width="2172" height="724" />
           </Link>
           <p>Helping Texans find local dentists and connect directly with dental practices.</p>
           <span className="hub-local">Made for Texas <span aria-hidden="true">&#9829;</span></span>

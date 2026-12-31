@@ -53,7 +53,7 @@ function NearbyMenu({ cities, slug }: { cities: CityLocation[]; slug: string }) 
         event.currentTarget.querySelector('summary')?.focus()
       }
     }}>
-      <summary>Nearby cities</summary>
+      <summary><span className="mobile-nav-icon"><Icon name="pin" /></span>Nearby cities</summary>
       <div onClick={event => {
         if ((event.target as Element).closest('a') && menu.current) menu.current.open = false
       }}>
@@ -138,10 +138,7 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
       <div className="topbar-inner">
 
         <Link href="/" className="brand">
-          <img src="/brand/texas-tooth-blue.svg" alt="" className="brand-icon" />
-          <div className="brand-main">
-            <span className="brand-name">TexasDental<span className="brand-hub">Hub</span></span>
-          </div>
+          <img src="/brand/texas-dental-hub.png" alt="TexasDentalHub" className="hub-wordmark" width="2172" height="724" />
         </Link>
         {showNav && (
           <>
@@ -160,14 +157,20 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
             }}>
             {showDirectoryLinks && (
               <>
-                <Link className="find-dentist" data-find href={searchPath} aria-current={isDirectory ? 'page' : undefined}>
-                  <Icon name="search" /> Find a dentist
-                </Link>
+                {isClinicDetail && (
+                  <Link className="find-dentist" data-find href={searchPath}>
+                    <Icon name="search" /> Find a dentist
+                  </Link>
+                )}
                 <NearbyMenu key={pathname} cities={cities} slug={pathname.split('/')[2] || 'houston'} />
               </>
             )}
-            <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>About us</Link>
-            <Link href="/list-your-practice" aria-current={pathname === "/list-your-practice" ? "page" : undefined}>List your practice</Link>
+            <Link href="/about" aria-current={pathname === "/about" ? "page" : undefined}>
+              <span className="mobile-nav-icon"><Icon name="info" /></span>About us
+            </Link>
+            <Link href="/list-your-practice" aria-current={pathname === "/list-your-practice" ? "page" : undefined}>
+              <span className="mobile-nav-icon"><Icon name="building" /></span>List your practice
+            </Link>
           </nav>
           </>
         )}

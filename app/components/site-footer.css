@@ -18,9 +18,15 @@
 .hub-footer a { color: #cbd5e1; text-decoration: none; }
 .hub-footer a:hover { color: #93c5fd; text-decoration: underline; text-underline-offset: 4px; }
 .hub-footer a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 4px; border-radius: 3px; }
-.hub-footer .hub-footer-logo { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: -.6px; text-decoration: none; }
-.hub-footer-logo img { flex-shrink: 0; }
-.hub-footer-accent { color: #93c5fd; }
+.hub-footer .hub-footer-logo {
+  display: block;
+  box-sizing: border-box;
+  width: min(228px, 100%);
+  padding: 3px 12px;
+  background: white;
+  border-radius: 12px;
+}
+.hub-footer-logo img { display: block; width: 100%; height: auto; }
 .hub-footer-brand p { max-width: 290px; margin: 14px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.7; }
 .hub-footer-content h2 { margin: 0 0 14px; color: white; font-size: 16px; line-height: 1.5; letter-spacing: -.02em; scroll-margin-top: 100px; }
 .hub-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -62,7 +68,7 @@
   position: absolute;
   inset: 8px 22% 8px auto;
   width: 138px;
-  background: url('/brand/texas-tooth-blue.svg') center / contain no-repeat;
+  background: url('/brand/texas-dental-hub-mark.png') center / contain no-repeat;
   opacity: .07;
   z-index: -1;
 }
