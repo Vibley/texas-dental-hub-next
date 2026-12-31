@@ -14,11 +14,11 @@ export const metadata = {
   description: "Find verified dentists across Texas",
   icons: {
     icon: [
-      { url: '/favicon-96.png?v=2', sizes: '96x96', type: 'image/png' },
-      { url: '/icon.svg?v=2', sizes: 'any', type: 'image/svg+xml' },
+      { url: '/favicon-96.png?v=3', sizes: '96x96', type: 'image/png' },
+      { url: '/icon.svg?v=3', sizes: 'any', type: 'image/svg+xml' },
     ],
-    apple: [{ url: '/apple-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
-    shortcut: '/favicon.ico?v=2',
+    apple: [{ url: '/apple-icon.png?v=3', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.ico?v=3',
   },
 };
 

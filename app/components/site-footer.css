@@ -58,13 +58,28 @@
 }
 .clinic-invite svg { width: 14px; height: 14px; }
 .hub-footer .clinic-invite a:focus-visible { outline-color: #174fc9; }
-.hub-invite { background: linear-gradient(115deg,#edf5ff,#e0efff); color: #0b1936; }
+.hub-invite {
+  background: linear-gradient(110deg, #edf5ff, #dceeff);
+  border-top: 1px solid #d5e5f7;
+  color: #0b1936;
+}
 .hub-invite-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding-block: 36px;
+}
+@media (min-width: 960px) {
+  .hub-invite-inner::after {
+    content: "";
+    flex: 0 0 108px;
+    height: 108px;
+    margin-block: -24px;
+    background: url('/brand/texas-dental-hub-mark.svg') center / contain no-repeat;
+    opacity: .06;
+  }
+  .hub-invite-inner > a { order: 1; }
 }
 .hub-invite h2 { margin: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.25; letter-spacing: -.035em; }
 .hub-invite p { margin: 6px 0 0; color: #405674; font-size: 15px; }

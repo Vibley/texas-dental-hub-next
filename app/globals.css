@@ -6427,9 +6427,23 @@ dialog[aria-labelledby]::backdrop { background: rgba(0, 0, 0, 0.5); }
     padding-bottom: 24px;
   }
 }
-.container.site-content:has(> .legal-document) {
-  padding-top: 12px;
-  padding-bottom: 16px;
+body:has(.legal-document) {
+  background: #f6f9fd;
+}
+.legal-document {
+  background: #fff;
+  border: 1px solid #dfe7f2;
+  border-radius: 18px;
+  padding: clamp(18px, 4vw, 40px);
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+.legal-document :is(h1, h2, h3) {
+  color: #0b1936;
+  line-height: 1.25;
+}
+.legal-document h1 {
+  font-size: clamp(23px, 4vw, 30px);
 }
 /* Keep the document as the single scroll container for page navigation. */
 html {

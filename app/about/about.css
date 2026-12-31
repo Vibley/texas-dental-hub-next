@@ -13,7 +13,7 @@ body:has(.about-hub) { background: #f6f9fd; }
   content: "";
   flex: 0 0 116px;
   height: 116px;
-  background: url('/brand/texas-dental-hub-mark.png') center / contain no-repeat;
+  background: url('/brand/texas-dental-hub-mark.svg') center / contain no-repeat;
   margin-right: 4%;
 }
 .about-hub h1 { margin: 0; font-size: clamp(23px,3vw,32px); letter-spacing: -.04em; line-height: 1.2; }

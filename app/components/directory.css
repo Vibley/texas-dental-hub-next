@@ -184,7 +184,7 @@ body:has(.directory-hero) { background: #f6f9fd; }
   .directory-hero::after {
     content: '';
     position: absolute;
-    background: url('/brand/texas-dental-hub-mark.png') center / contain no-repeat;
+    background: url('/brand/texas-dental-hub-mark.svg') center / contain no-repeat;
     width: 120px;
     height: 112px;
     top: 5px;

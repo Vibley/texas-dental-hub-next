@@ -137,7 +137,14 @@ export default function Header({ cities }: { cities: CityLocation[] }) {
       <div className="topbar-inner">
 
         <Link href="/" className="brand">
-          <img src="/brand/texas-dental-hub.png" alt="TexasDentalHub" className="hub-wordmark" width="2172" height="724" />
+          <svg className="hub-wordmark" viewBox="0 0 2172 724" width="2172" height="724"
+            role="img" aria-label="TexasDentalHub">
+            <image href="/brand/texas-dental-hub-mark.svg" x="40" y="64" width="600" height="600" />
+            {/* Keep the original lettering and underline. */}
+            <svg x="618" width="1554" height="724" viewBox="618 0 1554 724" overflow="hidden">
+              <image href="/brand/texas-dental-hub.png" width="2172" height="724" />
+            </svg>
+          </svg>
         </Link>
         {showNav && (
           <>

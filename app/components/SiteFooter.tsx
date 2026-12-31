@@ -28,8 +28,8 @@ export default function SiteFooter() {
         <section className="hub-invite" aria-labelledby="invite-title">
           <div className="hub-invite-inner">
             <div>
-              <h2 id="invite-title">Are you a dental professional?</h2>
-              <p>Help patients in your Texas community find your practice.</p>
+              <h2 id="invite-title">Grow your dental practice in Texas</h2>
+              <p>Connect with local patients searching for dental care in your community.</p>
             </div>
             <Link href={listingUrl}>List your practice <Icon name="arrow" /></Link>
           </div>
